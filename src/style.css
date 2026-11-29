@@ -181,14 +181,77 @@ button {
   outline-offset: 3px;
 }
 
-/* Title */
+/* Title — centered AAA vertical menu */
 #title {
   align-items: center;
-  padding: 0 7vw;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 6vw;
 }
 
 .t-wrap {
-  max-width: 560px;
+  max-width: 520px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(320px, 86vw);
+  margin-top: 26px;
+}
+
+.menu-stack .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 22px;
+}
+
+/* How-To-Play Briefing Modal */
+#howto-modal {
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 5, 10, .74);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.howto-box {
+  width: min(560px, 92vw);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(14, 15, 24, .94);
+  animation: pop .35s cubic-bezier(.2, 1.3, .4, 1);
+}
+
+.howto-box video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #06070d;
+  margin: 14px 0;
+  display: block;
+}
+
+.howto-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.howto-ctrl {
+  font: 12px 'Space Mono', ui-monospace, monospace;
+  color: var(--teal);
+  letter-spacing: .06em;
+  margin-bottom: 18px;
 }
 
 .kicker {

@@ -192,14 +192,77 @@ button {
   outline-offset: 3px;
 }
 
-/* Title */
+/* Title — centered AAA vertical menu */
 #title {
   align-items: center;
-  padding: 0 7vw;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 6vw;
 }
 
 .t-wrap {
-  max-width: 560px;
+  max-width: 520px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(320px, 86vw);
+  margin-top: 26px;
+}
+
+.menu-stack .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 22px;
+}
+
+/* How-To-Play Briefing Modal */
+#howto-modal {
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 5, 10, .74);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.howto-box {
+  width: min(560px, 92vw);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(14, 15, 24, .94);
+  animation: pop .35s cubic-bezier(.2, 1.3, .4, 1);
+}
+
+.howto-box video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #06070d;
+  margin: 14px 0;
+  display: block;
+}
+
+.howto-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.howto-ctrl {
+  font: 12px 'Space Mono', ui-monospace, monospace;
+  color: var(--teal);
+  letter-spacing: .06em;
+  margin-bottom: 18px;
 }
 
 .kicker {
@@ -1083,28 +1146,18 @@ body[data-screen=play] .keys {
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
     <h1>Escape<span>Velocity</span></h1>
-    <p class="tag">Slingshot a stranded probe from world to world. Bend your path around gravity, dodge mines, and find the way out of this sector.</p>
-    <div class="row">
-      <button class="btn primary" id="btn-start">Launch</button>
-      <button class="btn" id="btn-levels">Select sector</button>
+    <div class="menu-stack" role="navigation" aria-label="Main Menu">
+      <button class="btn primary" id="btn-start">Start Game</button>
+      <button class="btn" id="btn-levels">Load Sector</button>
+      <button class="btn" id="mode-gauntlet">Gauntlet Run</button>
+      <button class="btn" id="mode-daily">Daily Sector</button>
+      <button class="btn" id="mode-sandbox">Gravity Sandbox</button>
       <button class="btn" id="btn-guide">How to Play (Videos)</button>
-      <button class="btn" id="btn-options">Options</button>
+      <button class="btn" id="btn-options">Settings</button>
       <button class="btn" id="btn-all-games">All Games</button>
     </div>
-    <div class="mode-row">
-      <button class="mode-btn" id="mode-gauntlet">Gauntlet Run</button>
-      <button class="mode-btn" id="mode-daily">Daily Sector</button>
-      <button class="mode-btn" id="mode-sandbox">Gravity Sandbox</button>
-      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (10 Games)</button>
-    </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
-    <div class="how">
-      <div><b>DRAG</b>pull back, release</div>
-      <div><b>SPACE</b>slow time &middot; SHIFT fast-forward</div>
-      <div><b>R &middot; M &middot; ESC</b>retry &middot; mute &middot; pause</div>
-    </div>
   </div>
-  <div class="credit">Drag anywhere to aim. Dotted line = predicted flight.</div>
 </section>
 
 <section id="levels" class="screen">
@@ -1217,6 +1270,20 @@ body[data-screen=play] .keys {
     </div>
   </div>
   <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+</section>
+
+<section id="howto-modal" class="screen" aria-label="How to Play briefing">
+  <div class="howto-box">
+    <div class="kicker" id="howto-cat" style="margin-bottom:4px">Briefing</div>
+    <h3 id="howto-title" style="font-size:28px;letter-spacing:-.02em">How to Play</h3>
+    <video id="howto-video" autoplay loop muted playsinline></video>
+    <p class="howto-text" id="howto-text"></p>
+    <div class="howto-ctrl" id="howto-ctrl"></div>
+    <div class="row">
+      <button class="btn primary" id="howto-start" style="flex:1;justify-content:center">Let's Start</button>
+      <button class="btn" id="howto-back">Back</button>
+    </div>
+  </div>
 </section>
 
 <section id="arcade" class="screen" aria-label="Space Arcade games">
@@ -3233,7 +3300,7 @@ body[data-screen=play] .keys {
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
+  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), howto: $('howto-modal'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
   let optionsReturn = 'title';
 
   function show(name) {
@@ -3909,16 +3976,57 @@ body[data-screen=play] .keys {
       hubCanvases.push({ cvs, id: gm.id });
       card.onclick = () => {
         Snd.init(); Snd.click();
-        if (gm.id === 'ev') show('title');
-        else arcadeMgr.open(gm.id, 'hub');
+        if (gm.id === 'ev') openHowTo('ev', 'title');
+        else openHowTo(gm.id, 'hub');
       };
       grid.appendChild(card);
     });
   }
 
+  const HOWTO = {
+    ev: { title: 'Escape Velocity', cat: 'Physics Puzzle · 20 Sectors', video: 'videos/cradle.mp4', text: 'Drag back from the probe, read the predicted 120 Hz path, and release to launch. Land softly on rocks to chain launches and reach the wormhole.', ctrl: 'DRAG aim · SPACE slow-mo · SHIFT fast · R retry' },
+    shooter: { title: 'Starfighter 3D', cat: 'Space Shooter', video: 'videos/void.mp4', text: 'Pilot your swept-wing spaceplane through descending alien squadrons. Collect gold power cores for triple-spread plasma cannons.', ctrl: 'MOUSE / WASD / ARROWS move · CLICK / SPACE shoot' },
+    tunnel3d: { title: 'Warp Tunnel 3D', cat: '3D Endless Runner', video: 'videos/rift.mp4', text: 'Fly down a high-speed 3D perspective corridor. Dodge red mines and grab teal energy cores as warp speed climbs.', ctrl: 'MOUSE DRAG / WASD / ARROWS steer' },
+    racer3d: { title: 'Nebula Racer 3D', cat: '3D Gate Racing', video: 'videos/beyond.mp4', text: 'Thread glowing 3D boost gates before the timer expires. Each gate increases your score combo and adds bonus time.', ctrl: 'MOUSE DRAG / WASD / ARROWS steer' },
+    boss: { title: 'Boss Duel', cat: 'Action Boss Battle', video: 'videos/deep.mp4', text: 'Confront the dreadnought carrier. Weave between 3-way plasma volleys and destroy its core.', ctrl: 'MOUSE / WASD / ARROWS move · CLICK / SPACE shoot' },
+    asteroids: { title: 'Asteroid Breaker', cat: 'Classic Arcade', video: 'videos/drift.mp4', text: 'Rotate and thrust in 360° zero-gravity space. Blast large asteroids into smaller fragments while avoiding collisions.', ctrl: 'A/D rotate · W thrust · SPACE / CLICK shoot' },
+    defense: { title: 'Orbital Defense', cat: 'Tower Defense', video: 'videos/cradle.mp4', text: 'Orbit an ocean planet and intercept incoming meteoroids from all directions before planetary shields fail.', ctrl: 'MOUSE aim · CLICK / SPACE fire' },
+    lander: { title: 'Solar Lander', cat: 'Flight Simulation', video: 'videos/drift.mp4', text: 'Counteract planetary gravity with controlled thruster bursts and touch down gently on the teal landing pad.', ctrl: 'W / UP / CLICK thrust · A/D rotate' },
+    rts: { title: 'Sector Command', cat: 'Strategy / RTS', video: 'videos/beyond.mp4', text: 'Grow your orbital fleets and conquer neutral and enemy worlds until every planet in the sector is yours.', ctrl: 'CLICK your planet to select · CLICK target to send 50% fleet' },
+    breakout: { title: 'Quantum Breakout', cat: 'Brick Breaker', video: 'videos/rift.mp4', text: 'Move your deflector paddle to bounce the energy core and shatter every orbital shield block.', ctrl: 'MOUSE / A / D move paddle' },
+    match: { title: 'Star Match', cat: 'Casual Puzzle', video: 'videos/deep.mp4', text: 'Watch the sequence of glowing orbital light cores, then click the pads in the exact same order.', ctrl: 'CLICK pads to repeat sequence' }
+  };
+
+  let pendingHowTo = null;
+  let howToReturn = 'hub';
+
+  function openHowTo(id, ret) {
+    const h = HOWTO[id] || HOWTO.ev;
+    pendingHowTo = id;
+    howToReturn = ret || 'hub';
+    $('howto-cat').textContent = h.cat;
+    $('howto-title').textContent = h.title;
+    $('howto-text').textContent = h.text;
+    $('howto-ctrl').textContent = h.ctrl;
+    const vid = $('howto-video');
+    vid.src = h.video;
+    vid.play().catch(() => {});
+    show('howto');
+  }
+
+  $('howto-start').onclick = () => {
+    Snd.init(); Snd.click();
+    const id = pendingHowTo;
+    if (id === 'ev') { G.gameMode = 'campaign'; startLevel(firstUnfinished()); }
+    else arcadeMgr.open(id, 'hub');
+  };
+  $('howto-back').onclick = () => {
+    Snd.click();
+    show(howToReturn);
+  };
+
   $('hub-options').onclick = () => { Snd.init(); Snd.click(); openOptions('hub'); };
   $('btn-all-games').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
-  $('mode-arcade').onclick = () => { Snd.init(); Snd.click(); arcadeMgr.open('shooter', 'title'); };
   $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
   $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
   $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };

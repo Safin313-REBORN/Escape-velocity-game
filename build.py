@@ -64,28 +64,18 @@ HTML = f"""<!doctype html>
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
     <h1>Escape<span>Velocity</span></h1>
-    <p class="tag">Slingshot a stranded probe from world to world. Bend your path around gravity, dodge mines, and find the way out of this sector.</p>
-    <div class="row">
-      <button class="btn primary" id="btn-start">Launch</button>
-      <button class="btn" id="btn-levels">Select sector</button>
+    <div class="menu-stack" role="navigation" aria-label="Main Menu">
+      <button class="btn primary" id="btn-start">Start Game</button>
+      <button class="btn" id="btn-levels">Load Sector</button>
+      <button class="btn" id="mode-gauntlet">Gauntlet Run</button>
+      <button class="btn" id="mode-daily">Daily Sector</button>
+      <button class="btn" id="mode-sandbox">Gravity Sandbox</button>
       <button class="btn" id="btn-guide">How to Play (Videos)</button>
-      <button class="btn" id="btn-options">Options</button>
+      <button class="btn" id="btn-options">Settings</button>
       <button class="btn" id="btn-all-games">All Games</button>
     </div>
-    <div class="mode-row">
-      <button class="mode-btn" id="mode-gauntlet">Gauntlet Run</button>
-      <button class="mode-btn" id="mode-daily">Daily Sector</button>
-      <button class="mode-btn" id="mode-sandbox">Gravity Sandbox</button>
-      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (10 Games)</button>
-    </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
-    <div class="how">
-      <div><b>DRAG</b>pull back, release</div>
-      <div><b>SPACE</b>slow time &middot; SHIFT fast-forward</div>
-      <div><b>R &middot; M &middot; ESC</b>retry &middot; mute &middot; pause</div>
-    </div>
   </div>
-  <div class="credit">Drag anywhere to aim. Dotted line = predicted flight.</div>
 </section>
 
 <section id="levels" class="screen">
@@ -198,6 +188,20 @@ HTML = f"""<!doctype html>
     </div>
   </div>
   <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+</section>
+
+<section id="howto-modal" class="screen" aria-label="How to Play briefing">
+  <div class="howto-box">
+    <div class="kicker" id="howto-cat" style="margin-bottom:4px">Briefing</div>
+    <h3 id="howto-title" style="font-size:28px;letter-spacing:-.02em">How to Play</h3>
+    <video id="howto-video" autoplay loop muted playsinline></video>
+    <p class="howto-text" id="howto-text"></p>
+    <div class="howto-ctrl" id="howto-ctrl"></div>
+    <div class="row">
+      <button class="btn primary" id="howto-start" style="flex:1;justify-content:center">Let's Start</button>
+      <button class="btn" id="howto-back">Back</button>
+    </div>
+  </div>
 </section>
 
 <section id="arcade" class="screen" aria-label="Space Arcade games">

@@ -602,7 +602,7 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
+  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), howto: $('howto-modal'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
   let optionsReturn = 'title';
 
   function show(name) {
@@ -1278,16 +1278,57 @@
       hubCanvases.push({ cvs, id: gm.id });
       card.onclick = () => {
         Snd.init(); Snd.click();
-        if (gm.id === 'ev') show('title');
-        else arcadeMgr.open(gm.id, 'hub');
+        if (gm.id === 'ev') openHowTo('ev', 'title');
+        else openHowTo(gm.id, 'hub');
       };
       grid.appendChild(card);
     });
   }
 
+  const HOWTO = {
+    ev: { title: 'Escape Velocity', cat: 'Physics Puzzle · 20 Sectors', video: 'videos/cradle.mp4', text: 'Drag back from the probe, read the predicted 120 Hz path, and release to launch. Land softly on rocks to chain launches and reach the wormhole.', ctrl: 'DRAG aim · SPACE slow-mo · SHIFT fast · R retry' },
+    shooter: { title: 'Starfighter 3D', cat: 'Space Shooter', video: 'videos/void.mp4', text: 'Pilot your swept-wing spaceplane through descending alien squadrons. Collect gold power cores for triple-spread plasma cannons.', ctrl: 'MOUSE / WASD / ARROWS move · CLICK / SPACE shoot' },
+    tunnel3d: { title: 'Warp Tunnel 3D', cat: '3D Endless Runner', video: 'videos/rift.mp4', text: 'Fly down a high-speed 3D perspective corridor. Dodge red mines and grab teal energy cores as warp speed climbs.', ctrl: 'MOUSE DRAG / WASD / ARROWS steer' },
+    racer3d: { title: 'Nebula Racer 3D', cat: '3D Gate Racing', video: 'videos/beyond.mp4', text: 'Thread glowing 3D boost gates before the timer expires. Each gate increases your score combo and adds bonus time.', ctrl: 'MOUSE DRAG / WASD / ARROWS steer' },
+    boss: { title: 'Boss Duel', cat: 'Action Boss Battle', video: 'videos/deep.mp4', text: 'Confront the dreadnought carrier. Weave between 3-way plasma volleys and destroy its core.', ctrl: 'MOUSE / WASD / ARROWS move · CLICK / SPACE shoot' },
+    asteroids: { title: 'Asteroid Breaker', cat: 'Classic Arcade', video: 'videos/drift.mp4', text: 'Rotate and thrust in 360° zero-gravity space. Blast large asteroids into smaller fragments while avoiding collisions.', ctrl: 'A/D rotate · W thrust · SPACE / CLICK shoot' },
+    defense: { title: 'Orbital Defense', cat: 'Tower Defense', video: 'videos/cradle.mp4', text: 'Orbit an ocean planet and intercept incoming meteoroids from all directions before planetary shields fail.', ctrl: 'MOUSE aim · CLICK / SPACE fire' },
+    lander: { title: 'Solar Lander', cat: 'Flight Simulation', video: 'videos/drift.mp4', text: 'Counteract planetary gravity with controlled thruster bursts and touch down gently on the teal landing pad.', ctrl: 'W / UP / CLICK thrust · A/D rotate' },
+    rts: { title: 'Sector Command', cat: 'Strategy / RTS', video: 'videos/beyond.mp4', text: 'Grow your orbital fleets and conquer neutral and enemy worlds until every planet in the sector is yours.', ctrl: 'CLICK your planet to select · CLICK target to send 50% fleet' },
+    breakout: { title: 'Quantum Breakout', cat: 'Brick Breaker', video: 'videos/rift.mp4', text: 'Move your deflector paddle to bounce the energy core and shatter every orbital shield block.', ctrl: 'MOUSE / A / D move paddle' },
+    match: { title: 'Star Match', cat: 'Casual Puzzle', video: 'videos/deep.mp4', text: 'Watch the sequence of glowing orbital light cores, then click the pads in the exact same order.', ctrl: 'CLICK pads to repeat sequence' }
+  };
+
+  let pendingHowTo = null;
+  let howToReturn = 'hub';
+
+  function openHowTo(id, ret) {
+    const h = HOWTO[id] || HOWTO.ev;
+    pendingHowTo = id;
+    howToReturn = ret || 'hub';
+    $('howto-cat').textContent = h.cat;
+    $('howto-title').textContent = h.title;
+    $('howto-text').textContent = h.text;
+    $('howto-ctrl').textContent = h.ctrl;
+    const vid = $('howto-video');
+    vid.src = h.video;
+    vid.play().catch(() => {});
+    show('howto');
+  }
+
+  $('howto-start').onclick = () => {
+    Snd.init(); Snd.click();
+    const id = pendingHowTo;
+    if (id === 'ev') { G.gameMode = 'campaign'; startLevel(firstUnfinished()); }
+    else arcadeMgr.open(id, 'hub');
+  };
+  $('howto-back').onclick = () => {
+    Snd.click();
+    show(howToReturn);
+  };
+
   $('hub-options').onclick = () => { Snd.init(); Snd.click(); openOptions('hub'); };
   $('btn-all-games').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
-  $('mode-arcade').onclick = () => { Snd.init(); Snd.click(); arcadeMgr.open('shooter', 'title'); };
   $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
   $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
   $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };
