@@ -1,13 +1,13 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-export interface SectorProps {
+export type SectorProps = {
   sector: string;
   levels: string;
   tip: string;
   accent: string;
   mechanic: "gravity" | "repel" | "hole" | "orbit" | "portal" | "windmill";
-}
+};
 
 export const SectorGuide: React.FC<SectorProps> = ({ sector, levels, tip, accent, mechanic }) => {
   const frame = useCurrentFrame();

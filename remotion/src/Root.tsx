@@ -1,5 +1,6 @@
 import { Composition } from "remotion";
 import { SectorGuide, SectorProps } from "./SectorGuide";
+import { GameShowcase5Min } from "./GameShowcase5Min";
 
 const SECTORS: Array<{ id: string } & SectorProps> = [
   { id: "cradle", sector: "Cradle", levels: "01–03", tip: "Drag back · Sling around gravity · Avoid suns", accent: "#46e3c8", mechanic: "gravity" },
@@ -31,6 +32,14 @@ export const RemotionRoot: React.FC = () => {
           }}
         />
       ))}
+      <Composition
+        id="escape-velocity-5min"
+        component={GameShowcase5Min}
+        durationInFrames={9000}
+        fps={30}
+        width={1280}
+        height={720}
+      />
     </>
   );
 };
