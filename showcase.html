@@ -185,7 +185,7 @@ footer{padding:36px 6vw;border-top:1px solid var(--line);display:flex;justify-co
     rCtx.fillStyle = g; rCtx.fillRect(0, 0, W, H);
 
     // Chapter index
-    const ci = Math.min(4, Math.floor(t / 3));
+    const ci = clamp(Math.floor(t / 3), 0, 4);
     Array.from(chapRow.children).forEach((el, i) => el.classList.toggle('on', i === ci));
 
     // Nebula glow
@@ -426,7 +426,7 @@ footer{padding:36px 6vw;border-top:1px solid var(--line);display:flex;justify-co
   }
 
   function tick(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     if (playing) T = (T + dt) % DURATION;
     scrubFill.style.width = ((T / DURATION) * 100).toFixed(1) + '%';
     const sec = Math.floor(T);
