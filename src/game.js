@@ -613,6 +613,10 @@
     $('hud').classList.toggle('on', inGame);
     $('sandbox-bar').classList.toggle('on', name === 'play' && G.gameMode === 'sandbox');
     $('hud-timer-wrap').style.display = G.gameMode === 'gauntlet' ? '' : 'none';
+    if (name !== 'play') {
+      hud.hint.classList.remove('show');
+      if ($('sector-card')) $('sector-card').classList.remove('go');
+    }
     layoutView();
   }
 
