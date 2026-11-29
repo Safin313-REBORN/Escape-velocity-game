@@ -992,8 +992,13 @@
       if (G.screen === 'play') pause(true);
       else if (G.screen === 'pause') pause(false);
       else if (G.screen === 'levels') show('title');
+      else if (G.screen === 'guide') show(guideReturn);
+      else if (G.screen === 'howto') { $('howto-video').pause(); show(howToReturn); }
+      else if (G.screen === 'options') $('opt-close').click();
     } else if (k === 'enter' && G.screen === 'title') {
       startLevel(firstUnfinished());
+    } else if (k === 'enter' && G.screen === 'howto') {
+      $('howto-start').click();
     } else if (k === 'n' && G.screen === 'win' && G.li < LEVELS.length - 1) {
       startLevel(G.li + 1);
     }
@@ -1319,12 +1324,14 @@
 
   $('howto-start').onclick = () => {
     Snd.init(); Snd.click();
+    $('howto-video').pause();
     const id = pendingHowTo;
     if (id === 'ev') { G.gameMode = 'campaign'; startLevel(firstUnfinished()); }
     else arcadeMgr.open(id, 'hub');
   };
   $('howto-back').onclick = () => {
     Snd.click();
+    $('howto-video').pause();
     show(howToReturn);
   };
 
@@ -1715,6 +1722,10 @@
       const sw = Math.max(0.5, (a1 - a0) * r);
       const w = Math.min(sw, Tw - sx);
       ctx.drawImage(tex, sx, 0, Math.max(0.5, w), Th, x + dx, y - r, step + 0.6, 2 * r);
+      if (sw > w + 0.2) {
+        const frac = w / sw;
+        ctx.drawImage(tex, 0, 0, Math.max(0.5, sw - w), Th, x + dx + step * frac, y - r, step * (1 - frac) + 0.6, 2 * r);
+      }
     }
 
     // Specular highlight & upper-left key light / lower-right terminator

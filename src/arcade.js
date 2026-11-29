@@ -709,7 +709,14 @@
       show(returnScreen);
     }
 
-    window.addEventListener('resize', () => { if (active) resize(); });
+    window.addEventListener('resize', () => {
+      if (!active) return;
+      resize();
+      if (mode === 'lander' && state?.pad) {
+        state.pad.y = window.innerHeight - 90;
+        state.pad.x = clamp(state.pad.x, 80, window.innerWidth - 80);
+      }
+    });
     window.addEventListener('keydown', (e) => {
       keys[e.key.toLowerCase()] = true;
       if (active && (e.key === ' ' || e.key.startsWith('Arrow'))) e.preventDefault();
