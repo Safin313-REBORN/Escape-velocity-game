@@ -57,7 +57,7 @@ HTML = f"""<!doctype html>
     </div>
   </div>
   <div class="sec-tabs" id="hub-tabs" role="tablist" aria-label="Filter by game category"></div>
-  <div class="grid" id="hub-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+  <div class="grid" id="hub-grid"></div>
 </section>
 
 <section id="title" class="screen">

@@ -305,6 +305,30 @@ h1 span {
   pointer-events: auto;
 }
 
+#hub .lv-head,
+#hub .sec-tabs,
+#hub .grid {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#hub .grid {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.hub-card.featured {
+  grid-column: span 2;
+}
+
+@media (max-width: 720px) {
+  .hub-card.featured {
+    grid-column: span 1;
+  }
+}
+
 .hub-card {
   position: relative;
   text-align: left;

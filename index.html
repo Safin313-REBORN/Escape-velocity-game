@@ -316,6 +316,30 @@ h1 span {
   pointer-events: auto;
 }
 
+#hub .lv-head,
+#hub .sec-tabs,
+#hub .grid {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#hub .grid {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.hub-card.featured {
+  grid-column: span 2;
+}
+
+@media (max-width: 720px) {
+  .hub-card.featured {
+    grid-column: span 1;
+  }
+}
+
 .hub-card {
   position: relative;
   text-align: left;
@@ -1014,7 +1038,7 @@ body[data-screen=play] .keys {
     </div>
   </div>
   <div class="sec-tabs" id="hub-tabs" role="tablist" aria-label="Filter by game category"></div>
-  <div class="grid" id="hub-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+  <div class="grid" id="hub-grid"></div>
 </section>
 
 <section id="title" class="screen">
@@ -3611,90 +3635,152 @@ body[data-screen=play] .keys {
     { id: 'match', title: 'Star Match', cat: 'Casual Puzzle', group: 'Strategy & Puzzle', desc: 'Watch and repeat escalating orbital light-core sequences.' }
   ];
 
-  function drawHubThumb(c, id) {
+  function drawMiniPlane(g, x, y, ang, accent) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    const fl = 11 + Math.sin(G.clock * 32) * 3;
+    const fg = g.createLinearGradient(-7, 0, -7 - fl, 0);
+    fg.addColorStop(0, '#fff7d8'); fg.addColorStop(0.4, accent || '#ff5b2e'); fg.addColorStop(1, 'transparent');
+    g.fillStyle = fg; g.beginPath(); g.moveTo(-7, -3); g.lineTo(-7 - fl, 0); g.lineTo(-7, 3); g.fill();
+    g.fillStyle = '#c8c0b2';
+    g.beginPath(); g.moveTo(6, 0); g.lineTo(-9, -13); g.lineTo(-11, -10); g.lineTo(-7, 0); g.lineTo(-11, 10); g.lineTo(-9, 13); g.closePath(); g.fill();
+    g.fillStyle = '#f1eadb';
+    g.beginPath(); g.moveTo(15, 0); g.lineTo(-3, -5); g.lineTo(-9, -3.5); g.lineTo(-9, 3.5); g.lineTo(-3, 5); g.closePath(); g.fill();
+    g.fillStyle = '#46e3c8'; g.beginPath(); g.ellipse(4.5, -0.5, 2.2, 0.9, 0, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  function drawHubThumb(c, id, t) {
     const g = c.getContext('2d'), W = c.width, H = c.height;
     const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#070912'); bg.addColorStop(1, '#100e1c');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 36; i++) {
-      g.fillStyle = 'rgba(241,234,219,' + (0.2 + (i % 4) * 0.15) + ')';
-      g.fillRect((i * 73) % W, (i * 47) % H, 1.4, 1.4);
+    const k = (t % 4) / 4; // 4-second seamless loop
+    for (let i = 0; i < 42; i++) {
+      const sx = (((i * 73 + t * (12 + (i % 4) * 6)) % W) + W) % W;
+      const sy = (i * 47) % H;
+      g.fillStyle = 'rgba(241,234,219,' + (0.2 + (i % 4) * 0.16) + ')';
+      g.fillRect(sx, sy, 1.4, 1.4);
     }
     const cx = W * 0.5, cy = H * 0.52;
     if (id === 'ev') {
-      const pg = g.createRadialGradient(80, 95, 4, 92, 108, 32);
-      pg.addColorStop(0, '#85d4ea'); pg.addColorStop(0.6, '#2b5c8c'); pg.addColorStop(1, '#0b182a');
-      g.fillStyle = pg; g.beginPath(); g.arc(92, 108, 32, 0, TAU); g.fill();
+      const px = W * 0.3, py = H * 0.56;
+      const halo = g.createRadialGradient(px, py, 20, px, py, 74);
+      halo.addColorStop(0, 'rgba(133,212,234,0.35)'); halo.addColorStop(1, 'transparent');
+      g.fillStyle = halo; g.beginPath(); g.arc(px, py, 74, 0, TAU); g.fill();
       g.strokeStyle = 'rgba(133,212,234,0.45)'; g.lineWidth = 4;
-      g.beginPath(); g.ellipse(92, 108, 56, 14, -0.3, 0, TAU); g.stroke();
-      g.strokeStyle = 'rgba(241,234,219,0.5)'; g.setLineDash([3, 6]); g.lineWidth = 2;
-      g.beginPath(); g.moveTo(118, 88); g.quadraticCurveTo(185, 36, 255, 58); g.stroke(); g.setLineDash([]);
-      g.strokeStyle = '#46e3c8'; g.lineWidth = 2.5;
-      g.beginPath(); g.arc(262, 58, 16, 0, TAU); g.stroke();
+      g.beginPath(); g.ellipse(px, py, 64, 16, -0.3, Math.PI, TAU); g.stroke();
+      const pg = g.createRadialGradient(px - 14, py - 14, 4, px, py, 36);
+      pg.addColorStop(0, '#85d4ea'); pg.addColorStop(0.55, '#2b5c8c'); pg.addColorStop(1, '#091424');
+      g.fillStyle = pg; g.beginPath(); g.arc(px, py, 36, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(133,212,234,0.55)'; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(px, py, 64, 16, -0.3, 0, Math.PI); g.stroke();
+      // Wormhole
+      const gx = W * 0.78, gy = H * 0.38;
+      g.save(); g.translate(gx, gy);
+      for (let arm = 0; arm < 5; arm++) {
+        g.strokeStyle = arm % 2 ? '#f0b84b' : '#46e3c8'; g.lineWidth = 1.8; g.beginPath();
+        for (let s = 0; s <= 1; s += 0.08) {
+          const rad = 3 + s * 22, a = arm * TAU / 5 + t * 2.2 + s * 4;
+          if (s === 0) g.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        g.stroke();
+      }
+      g.restore();
+      // Animated probe along arc
+      g.strokeStyle = 'rgba(241,234,219,0.28)'; g.setLineDash([3, 6]); g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(px + 28, py - 24); g.quadraticCurveTo(W * 0.54, H * 0.16, gx, gy); g.stroke(); g.setLineDash([]);
+      const u = k, mu = 1 - u;
+      const bx = mu * mu * (px + 28) + 2 * mu * u * (W * 0.54) + u * u * gx;
+      const by = mu * mu * (py - 24) + 2 * mu * u * (H * 0.16) + u * u * gy;
+      drawMiniPlane(g, bx, by, -0.25 + u * 0.4, '#ff5b2e');
     } else if (id === 'shooter') {
-      g.fillStyle = '#46e3c8'; g.fillRect(cx - 12, 42, 3, 14); g.fillRect(cx + 9, 42, 3, 14);
-      g.fillStyle = '#f0b84b';
-      [90, 160, 230].forEach(ex => { g.beginPath(); g.moveTo(ex, 46); g.lineTo(ex - 12, 24); g.lineTo(ex + 12, 24); g.closePath(); g.fill(); });
-      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx, 96); g.lineTo(cx - 22, 134); g.lineTo(cx + 22, 134); g.closePath(); g.fill();
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(cx, 122, 5, 0, TAU); g.fill();
+      const sx = cx + Math.sin(t * 2.1) * 58, sy = H * 0.74;
+      for (let i = 0; i < 3; i++) {
+        const by = ((H * 0.65 - (t * 140 + i * 48)) % (H * 0.65) + H * 0.65) % (H * 0.65);
+        g.fillStyle = '#46e3c8'; g.fillRect(sx - 10, by, 3, 11); g.fillRect(sx + 7, by, 3, 11);
+      }
+      [85, 160, 235].forEach((ex, i) => {
+        const ey = 36 + Math.sin(t * 2.5 + i) * 10;
+        drawMiniPlane(g, ex, ey, Math.PI / 2, '#f0b84b');
+      });
+      drawMiniPlane(g, sx, sy, -Math.PI / 2 + Math.cos(t * 2.1) * 0.15, '#ff5b2e');
     } else if (id === 'tunnel3d') {
-      [78, 56, 38, 22].forEach((r, k) => {
-        g.strokeStyle = 'rgba(70,227,200,' + (0.6 - k * 0.12) + ')'; g.lineWidth = 2;
-        g.beginPath(); g.ellipse(cx, cy, r * 1.4, r * 0.9, 0, 0, TAU); g.stroke();
-      });
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(cx - 32, cy - 12, 8, 0, TAU); g.fill();
-      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx, cy + 16); g.lineTo(cx - 14, cy + 42); g.lineTo(cx + 14, cy + 42); g.closePath(); g.fill();
+      for (let i = 0; i < 5; i++) {
+        const p = (i / 5 + k) % 1;
+        const sc = 0.18 + p * 0.9;
+        g.strokeStyle = 'rgba(70,227,200,' + (0.65 * (1 - p)).toFixed(2) + ')'; g.lineWidth = 1.8;
+        g.beginPath(); g.ellipse(cx, cy, 130 * sc, 82 * sc, 0, 0, TAU); g.stroke();
+      }
+      const ox = cx + Math.cos(t * 2) * 38 * k, oy = cy + Math.sin(t * 2) * 20 * k;
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(ox, oy, 3 + k * 9, 0, TAU); g.fill();
+      drawMiniPlane(g, cx + Math.sin(t * 2.4) * 32, cy + 28, -Math.PI / 2, '#46e3c8');
     } else if (id === 'racer3d') {
-      [72, 48, 28].forEach((r, k) => {
-        g.strokeStyle = '#f0b84b'; g.lineWidth = 3 - k * 0.6;
-        g.beginPath(); g.arc(cx + k * 14 - 14, cy - k * 6, r, 0, TAU); g.stroke();
-      });
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.moveTo(cx, 112); g.lineTo(cx - 18, 146); g.lineTo(cx + 18, 146); g.closePath(); g.fill();
+      for (let i = 0; i < 4; i++) {
+        const p = (i / 4 + k) % 1;
+        const sc = 0.2 + p * 0.85;
+        g.strokeStyle = 'rgba(240,184,75,' + (0.85 * (1 - p * 0.5)).toFixed(2) + ')'; g.lineWidth = 1.5 + p * 2.5;
+        g.beginPath(); g.arc(cx + Math.sin(i + t) * 18, cy - 8, 76 * sc, 0, TAU); g.stroke();
+      }
+      drawMiniPlane(g, cx + Math.sin(t * 2) * 28, H * 0.72, -Math.PI / 2, '#ff5b2e');
     } else if (id === 'boss') {
-      g.strokeStyle = 'rgba(255,91,46,0.6)'; g.lineWidth = 3; g.beginPath(); g.arc(cx, 62, 34, 0.3, 4.6); g.stroke();
-      g.fillStyle = '#2a303b'; g.beginPath(); g.arc(cx, 62, 26, 0, TAU); g.fill();
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(cx, 62, 10, 0, TAU); g.fill();
-      g.fillStyle = '#46e3c8'; g.fillRect(cx - 2, 102, 4, 16);
-      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx, 124); g.lineTo(cx - 16, 152); g.lineTo(cx + 16, 152); g.closePath(); g.fill();
+      const bx = cx + Math.sin(t * 1.4) * 44, by = 56;
+      g.strokeStyle = 'rgba(255,91,46,0.65)'; g.lineWidth = 3;
+      g.beginPath(); g.arc(bx, by, 34, t * 2, t * 2 + 4.2); g.stroke();
+      const bg2 = g.createRadialGradient(bx - 8, by - 8, 4, bx, by, 26);
+      bg2.addColorStop(0, '#5a6270'); bg2.addColorStop(1, '#181b22');
+      g.fillStyle = bg2; g.beginPath(); g.arc(bx, by, 26, 0, TAU); g.fill();
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(bx, by, 9 + Math.sin(t * 6) * 2, 0, TAU); g.fill();
+      drawMiniPlane(g, cx - Math.sin(t * 1.8) * 38, H * 0.78, -Math.PI / 2, '#46e3c8');
     } else if (id === 'asteroids') {
-      g.strokeStyle = '#b39270'; g.lineWidth = 2.5;
-      [[85, 65, 24], [225, 55, 20], [235, 130, 16]].forEach(([ax, ay, ar]) => {
-        g.beginPath();
-        for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = ar * (0.8 + (i % 2) * 0.25); if (i === 0) g.moveTo(ax + Math.cos(a) * rr, ay + Math.sin(a) * rr); else g.lineTo(ax + Math.cos(a) * rr, ay + Math.sin(a) * rr); }
-        g.closePath(); g.stroke();
+      [[85, 62, 24], [232, 54, 19], [238, 128, 16]].forEach(([ax, ay, ar], idx) => {
+        g.save(); g.translate(ax + Math.sin(t + idx) * 8, ay + Math.cos(t + idx) * 6); g.rotate(t * (idx % 2 ? -0.8 : 0.8));
+        g.strokeStyle = '#b39270'; g.lineWidth = 2; g.beginPath();
+        for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = ar * (0.8 + (i % 2) * 0.25); if (i === 0) g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        g.closePath(); g.stroke(); g.restore();
       });
-      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx + 12, cy + 8); g.lineTo(cx - 16, cy - 4); g.lineTo(cx - 10, cy + 20); g.closePath(); g.fill();
+      drawMiniPlane(g, cx, cy, t * 0.9, '#ff5b2e');
     } else if (id === 'defense') {
-      const pg = g.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 32);
+      const pg = g.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 30);
       pg.addColorStop(0, '#85d4ea'); pg.addColorStop(0.6, '#2b5c8c'); pg.addColorStop(1, '#102238');
-      g.fillStyle = pg; g.beginPath(); g.arc(cx, cy, 32, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(70,227,200,0.45)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 46, 0, TAU); g.stroke();
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(70, 45, 7, 0, TAU); g.fill(); g.beginPath(); g.arc(255, 125, 7, 0, TAU); g.fill();
+      g.fillStyle = pg; g.beginPath(); g.arc(cx, cy, 30, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(70,227,200,0.45)'; g.lineWidth = 1.8; g.beginPath(); g.arc(cx, cy, 46, 0, TAU); g.stroke();
+      const ta = t * 1.6;
+      drawMiniPlane(g, cx + Math.cos(ta) * 46, cy + Math.sin(ta) * 46, ta, '#46e3c8');
+      g.fillStyle = '#ff5b2e';
+      g.beginPath(); g.arc(cx + Math.cos(ta + 2.2) * (90 - k * 45), cy + Math.sin(ta + 2.2) * (90 - k * 45), 6, 0, TAU); g.fill();
     } else if (id === 'lander') {
-      g.fillStyle = '#181a24'; g.fillRect(0, H - 36, W, 36);
-      g.fillStyle = '#46e3c8'; g.fillRect(cx + 10, H - 40, 74, 5);
-      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(110, 48); g.lineTo(94, 78); g.lineTo(126, 78); g.closePath(); g.fill();
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.moveTo(104, 78); g.lineTo(110, 98); g.lineTo(116, 78); g.closePath(); g.fill();
+      g.fillStyle = '#181a24'; g.fillRect(0, H - 34, W, 34);
+      g.fillStyle = '#46e3c8'; g.fillRect(cx + 12, H - 38, 72, 5);
+      const ly = 44 + Math.sin(k * Math.PI) * 54;
+      drawMiniPlane(g, 118 + k * 76, ly, -Math.PI / 2, '#f0b84b');
     } else if (id === 'rts') {
-      g.strokeStyle = 'rgba(241,234,219,0.2)'; g.lineWidth = 2;
+      g.strokeStyle = 'rgba(241,234,219,0.22)'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(76, 105); g.lineTo(160, 56); g.lineTo(244, 96); g.stroke();
-      g.fillStyle = '#46e3c8'; g.beginPath(); g.arc(76, 105, 22, 0, TAU); g.fill();
-      g.fillStyle = '#555b6b'; g.beginPath(); g.arc(160, 56, 16, 0, TAU); g.fill();
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(244, 96, 22, 0, TAU); g.fill();
+      [[76, 105, 22, '#46e3c8'], [160, 56, 16, '#555b6b'], [244, 96, 22, '#ff5b2e']].forEach(([nx, ny, nr, col]) => {
+        const ng = g.createRadialGradient(nx - 6, ny - 6, 3, nx, ny, nr);
+        ng.addColorStop(0, col); ng.addColorStop(1, '#101420');
+        g.fillStyle = ng; g.beginPath(); g.arc(nx, ny, nr, 0, TAU); g.fill();
+      });
+      g.fillStyle = '#46e3c8'; g.beginPath(); g.arc(76 + k * 84, 105 - k * 49, 4, 0, TAU); g.fill();
     } else if (id === 'breakout') {
       for (let r = 0; r < 3; r++) for (let col = 0; col < 6; col++) {
         g.fillStyle = (r + col) % 2 ? '#46e3c8' : '#ff5b2e';
         g.fillRect(42 + col * 40, 28 + r * 16, 34, 10);
       }
-      g.fillStyle = '#f0b84b'; g.beginPath(); g.arc(cx, 108, 6, 0, TAU); g.fill();
-      g.fillStyle = '#f1eadb'; g.fillRect(cx - 38, H - 28, 76, 8);
+      const px = cx + Math.sin(t * 2.2) * 52;
+      g.fillStyle = '#f0b84b'; g.beginPath(); g.arc(px, 110 - Math.abs(Math.sin(t * 3.5)) * 40, 5.5, 0, TAU); g.fill();
+      g.fillStyle = '#f1eadb'; g.fillRect(px - 34, H - 28, 68, 8);
     } else {
-      [[cx - 34, cy - 22, '#46e3c8'], [cx + 34, cy - 22, '#ff5b2e'], [cx - 34, cy + 28, '#f0b84b'], [cx + 34, cy + 28, '#78b4ff']].forEach(([px, py, col]) => {
-        g.fillStyle = col; g.globalAlpha = 0.7; g.beginPath(); g.arc(px, py, 20, 0, TAU); g.fill();
+      const active = Math.floor(t * 1.5) % 4;
+      [[cx - 34, cy - 22, '#46e3c8'], [cx + 34, cy - 22, '#ff5b2e'], [cx - 34, cy + 28, '#f0b84b'], [cx + 34, cy + 28, '#78b4ff']].forEach(([px, py, col], idx) => {
+        g.fillStyle = col; g.globalAlpha = idx === active ? 0.95 : 0.28;
+        g.beginPath(); g.arc(px, py, 20, 0, TAU); g.fill();
         g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 2; g.stroke();
       });
     }
   }
+
+  let hubCanvases = [];
 
   function buildHub() {
     $('hub-pilot').textContent = save.pilot || 'GUEST';
@@ -3711,15 +3797,18 @@ body[data-screen=play] .keys {
       tabs.appendChild(b);
     });
     grid.innerHTML = '';
+    hubCanvases = [];
     HUB_GAMES.forEach((gm) => {
       if (hubFilter !== 'All' && gm.group !== hubFilter) return;
       const card = document.createElement('button');
-      card.className = 'hub-card';
+      card.className = 'hub-card' + (gm.id === 'ev' && hubFilter === 'All' ? ' featured' : '');
       const best = gm.id === 'ev'
         ? `★ ${Object.values(save.best || {}).reduce((a, b) => a + (b.stars || 0), 0)}/60`
         : `BEST ${(save.arcadeBest && save.arcadeBest[gm.id]) || 0}`;
       card.innerHTML = `<canvas width="320" height="180"></canvas><span class="hub-best">${best}</span><div class="hub-info"><div><span class="hub-cat">${gm.cat}</span><span class="hub-title">${gm.title}</span></div><span class="hub-play">PLAY →</span></div>`;
-      drawHubThumb(card.querySelector('canvas'), gm.id);
+      const cvs = card.querySelector('canvas');
+      drawHubThumb(cvs, gm.id, G.clock);
+      hubCanvases.push({ cvs, id: gm.id });
       card.onclick = () => {
         Snd.init(); Snd.click();
         if (gm.id === 'ev') show('title');
@@ -4708,6 +4797,9 @@ body[data-screen=play] .keys {
   function render(dt) {
     drawBackground(dt);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (G.screen === 'hub' && !reducedMotion) {
+      for (let i = 0; i < hubCanvases.length; i++) drawHubThumb(hubCanvases[i].cvs, hubCanvases[i].id, G.clock);
+    }
     if (G.screen === 'boot' || G.screen === 'hub' || G.screen === 'title' || G.screen === 'levels') {
       const L = TITLE;
       drawWorld(L, G.T, false);
