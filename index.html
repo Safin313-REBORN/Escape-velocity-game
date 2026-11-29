@@ -1345,17 +1345,18 @@ body[data-screen=play] .keys {
   <button class="sb-tool" id="sb-exit">Exit</button>
 </div>
 
-<section id="sector-guide" class="screen" aria-label="Sector how-to-play videos">
-  <div class="lv-head" style="max-width:1360px;width:100%;margin:0 auto 22px">
+<section id="sector-guide" class="screen" aria-label="How-to-play videos for all sectors and games">
+  <div class="lv-head" style="max-width:1360px;width:100%;margin:0 auto 18px">
     <div>
-      <div class="kicker" style="margin:0 0 8px">How to Play · Remotion Sector Guides</div>
-      <h2>Every Sector. Visualized.</h2>
+      <div class="kicker" style="margin:0 0 8px">How to Play · Video &amp; Control Guides</div>
+      <h2>Every Sector &amp; Game. Visualized.</h2>
     </div>
     <div class="row">
       <button class="btn" id="guide-back">Back</button>
     </div>
   </div>
-  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+  <div class="sec-tabs" id="guide-tabs" style="max-width:1360px;width:100%;margin:0 auto 20px"></div>
+  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
 </section>
 
 <section id="howto-modal" class="screen" aria-label="How to Play briefing">
@@ -3845,36 +3846,68 @@ body[data-screen=play] .keys {
   }
 
   let guideReturn = 'title';
+  let guideFilter = 'All';
   const SECTOR_VIDEOS = [
-    { id: 'cradle', name: 'Cradle', lvIdx: 0, sub: 'Levels 01–03 · Gravity & Suns' },
-    { id: 'drift', name: 'Drift', lvIdx: 3, sub: 'Levels 04–06 · Mines & Repulsors' },
-    { id: 'deep', name: 'Deep', lvIdx: 6, sub: 'Levels 07–09 · Black Holes & Rings' },
-    { id: 'beyond', name: 'Beyond', lvIdx: 9, sub: 'Level 10 · Moving Orbits' },
-    { id: 'rift', name: 'Rift', lvIdx: 10, sub: 'Levels 11–15 · Portals & Pinball' },
-    { id: 'void', name: 'Void', lvIdx: 15, sub: 'Levels 16–20 · Windmills & Finale' }
+    { id: 'cradle', name: 'Cradle', lvIdx: 0, sub: 'Levels 01–03 · Gravity & Suns', group: 'Sectors' },
+    { id: 'drift', name: 'Drift', lvIdx: 3, sub: 'Levels 04–06 · Mines & Repulsors', group: 'Sectors' },
+    { id: 'deep', name: 'Deep', lvIdx: 6, sub: 'Levels 07–09 · Black Holes & Rings', group: 'Sectors' },
+    { id: 'beyond', name: 'Beyond', lvIdx: 9, sub: 'Level 10 · Moving Orbits', group: 'Sectors' },
+    { id: 'rift', name: 'Rift', lvIdx: 10, sub: 'Levels 11–15 · Portals & Pinball', group: 'Sectors' },
+    { id: 'void', name: 'Void', lvIdx: 15, sub: 'Levels 16–20 · Windmills & Finale', group: 'Sectors' }
   ];
 
-  function openSectorGuide(ret) {
-    guideReturn = ret || 'title';
+  function buildGuideGrid() {
+    const tabs = $('guide-tabs');
     const grid = $('guide-grid');
+    const arcadeGuides = HUB_GAMES.filter(g => g.id !== 'ev').map(g => ({
+      id: g.id,
+      name: g.title,
+      sub: (HOWTO[g.id] && HOWTO[g.id].ctrl) || g.cat,
+      video: (HOWTO[g.id] && HOWTO[g.id].video) || 'videos/cradle.mp4',
+      group: 'Arcade Games'
+    }));
+    const allItems = [
+      ...SECTOR_VIDEOS.map(s => ({ ...s, video: `videos/${s.id}.mp4`, isSector: true })),
+      ...arcadeGuides
+    ];
+
+    const groups = ['All', 'Sectors', 'Arcade Games'];
+    tabs.innerHTML = '';
+    groups.forEach((grp) => {
+      const count = grp === 'All' ? allItems.length : allItems.filter(x => x.group === grp).length;
+      const b = document.createElement('button');
+      b.className = 'sec-tab' + (guideFilter === grp ? ' on' : '');
+      b.textContent = `${grp} (${count})`;
+      b.onclick = () => { guideFilter = grp; Snd.click(); buildGuideGrid(); };
+      tabs.appendChild(b);
+    });
+
     grid.innerHTML = '';
-    SECTOR_VIDEOS.forEach((sv) => {
+    allItems.forEach((item) => {
+      if (guideFilter !== 'All' && item.group !== guideFilter) return;
       const card = document.createElement('div');
       card.className = 'guide-card';
       card.innerHTML =
-        `<video src="videos/${sv.id}.mp4" autoplay loop muted playsinline preload="metadata"></video>` +
-        `<div class="guide-foot"><div><span class="hub-cat">${sv.sub}</span><span class="hub-title">${sv.name}</span></div>` +
+        `<video src="${item.video}" autoplay loop muted playsinline preload="metadata"></video>` +
+        `<div class="guide-foot"><div><span class="hub-cat">${item.sub}</span><span class="hub-title">${item.name}</span></div>` +
         `<button class="btn primary" style="padding:9px 16px;font-size:13px">Play</button></div>`;
       card.querySelector('button').onclick = () => {
         Snd.init(); Snd.click();
-        if (!isUnlocked(sv.lvIdx)) {
-          save.unlockAll = true; persist();
+        if (item.isSector) {
+          if (!isUnlocked(item.lvIdx)) { save.unlockAll = true; persist(); }
+          G.gameMode = 'campaign';
+          startLevel(item.lvIdx);
+        } else {
+          arcadeMgr.open(item.id, 'guide');
         }
-        G.gameMode = 'campaign';
-        startLevel(sv.lvIdx);
       };
       grid.appendChild(card);
     });
+  }
+
+  function openSectorGuide(ret) {
+    guideReturn = ret || 'title';
+    buildGuideGrid();
     show('guide');
   }
 

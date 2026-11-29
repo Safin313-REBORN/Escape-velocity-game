@@ -187,17 +187,18 @@ HTML = f"""<!doctype html>
   <button class="sb-tool" id="sb-exit">Exit</button>
 </div>
 
-<section id="sector-guide" class="screen" aria-label="Sector how-to-play videos">
-  <div class="lv-head" style="max-width:1360px;width:100%;margin:0 auto 22px">
+<section id="sector-guide" class="screen" aria-label="How-to-play videos for all sectors and games">
+  <div class="lv-head" style="max-width:1360px;width:100%;margin:0 auto 18px">
     <div>
-      <div class="kicker" style="margin:0 0 8px">How to Play · Remotion Sector Guides</div>
-      <h2>Every Sector. Visualized.</h2>
+      <div class="kicker" style="margin:0 0 8px">How to Play · Video &amp; Control Guides</div>
+      <h2>Every Sector &amp; Game. Visualized.</h2>
     </div>
     <div class="row">
       <button class="btn" id="guide-back">Back</button>
     </div>
   </div>
-  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+  <div class="sec-tabs" id="guide-tabs" style="max-width:1360px;width:100%;margin:0 auto 20px"></div>
+  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
 </section>
 
 <section id="howto-modal" class="screen" aria-label="How to Play briefing">
