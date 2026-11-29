@@ -602,7 +602,7 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
+  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
   let optionsReturn = 'title';
 
   function show(name) {
@@ -1047,6 +1047,44 @@
     syncOptionsUI();
     show('options');
   }
+
+  let guideReturn = 'title';
+  const SECTOR_VIDEOS = [
+    { id: 'cradle', name: 'Cradle', lvIdx: 0, sub: 'Levels 01–03 · Gravity & Suns' },
+    { id: 'drift', name: 'Drift', lvIdx: 3, sub: 'Levels 04–06 · Mines & Repulsors' },
+    { id: 'deep', name: 'Deep', lvIdx: 6, sub: 'Levels 07–09 · Black Holes & Rings' },
+    { id: 'beyond', name: 'Beyond', lvIdx: 9, sub: 'Level 10 · Moving Orbits' },
+    { id: 'rift', name: 'Rift', lvIdx: 10, sub: 'Levels 11–15 · Portals & Pinball' },
+    { id: 'void', name: 'Void', lvIdx: 15, sub: 'Levels 16–20 · Windmills & Finale' }
+  ];
+
+  function openSectorGuide(ret) {
+    guideReturn = ret || 'title';
+    const grid = $('guide-grid');
+    grid.innerHTML = '';
+    SECTOR_VIDEOS.forEach((sv) => {
+      const card = document.createElement('div');
+      card.className = 'guide-card';
+      card.innerHTML =
+        `<video src="videos/${sv.id}.mp4" autoplay loop muted playsinline preload="metadata"></video>` +
+        `<div class="guide-foot"><div><span class="hub-cat">${sv.sub}</span><span class="hub-title">${sv.name}</span></div>` +
+        `<button class="btn primary" style="padding:9px 16px;font-size:13px">Play</button></div>`;
+      card.querySelector('button').onclick = () => {
+        Snd.init(); Snd.click();
+        if (!isUnlocked(sv.lvIdx)) {
+          save.unlockAll = true; persist();
+        }
+        G.gameMode = 'campaign';
+        startLevel(sv.lvIdx);
+      };
+      grid.appendChild(card);
+    });
+    show('guide');
+  }
+
+  $('btn-guide').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('title'); };
+  $('levels-guide').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('levels'); };
+  $('guide-back').onclick = () => { Snd.click(); show(guideReturn); };
 
   const arcadeMgr = window.EV_ARCADE.mountArcade({ $, save, persist, show, toast });
   let hubFilter = 'All';

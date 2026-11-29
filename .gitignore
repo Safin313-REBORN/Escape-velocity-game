@@ -3,3 +3,6 @@ skills-lock.json
 .DS_Store
 __pycache__/
 *.pyc
+remotion/node_modules/
+remotion/out/
+remotion/.remotion/

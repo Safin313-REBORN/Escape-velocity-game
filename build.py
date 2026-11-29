@@ -68,6 +68,7 @@ HTML = f"""<!doctype html>
     <div class="row">
       <button class="btn primary" id="btn-start">Launch</button>
       <button class="btn" id="btn-levels">Select sector</button>
+      <button class="btn" id="btn-guide">How to Play (Videos)</button>
       <button class="btn" id="btn-options">Options</button>
       <button class="btn" id="btn-all-games">All Games</button>
     </div>
@@ -95,6 +96,7 @@ HTML = f"""<!doctype html>
       <div class="lv-summary" id="lv-summary">STARS 0 / 60 · CORES 0 / 0</div>
     </div>
     <div class="row">
+      <button class="btn" id="levels-guide">How to Play Videos</button>
       <button class="btn" id="btn-rand-sector">Random Sector</button>
       <button class="btn" id="unlockAll">Unlock all levels</button>
       <button class="btn" id="levels-back">Back</button>
@@ -184,6 +186,19 @@ HTML = f"""<!doctype html>
   <button class="sb-tool" id="sb-newseed">New Seed</button>
   <button class="sb-tool" id="sb-exit">Exit</button>
 </div>
+
+<section id="sector-guide" class="screen" aria-label="Sector how-to-play videos">
+  <div class="lv-head" style="max-width:1360px;width:100%;margin:0 auto 22px">
+    <div>
+      <div class="kicker" style="margin:0 0 8px">How to Play · Remotion Sector Guides</div>
+      <h2>Every Sector. Visualized.</h2>
+    </div>
+    <div class="row">
+      <button class="btn" id="guide-back">Back</button>
+    </div>
+  </div>
+  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+</section>
 
 <section id="arcade" class="screen" aria-label="Space Arcade games">
   <canvas id="arcade-canvas" style="position:fixed;inset:0;touch-action:none;cursor:crosshair"></canvas>

@@ -294,15 +294,46 @@ h1 span {
   letter-spacing: .06em;
 }
 
-/* Mission select + Game Hub */
+/* Mission select + Game Hub + Sector Video Guide */
 #levels,
-#hub {
+#hub,
+#sector-guide {
   flex-direction: column;
   padding: 34px 5vw;
   background: rgba(5, 6, 11, .78);
   backdrop-filter: blur(10px);
   overflow: auto;
   pointer-events: auto;
+}
+
+.guide-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  transition: transform .2s, border-color .2s;
+}
+
+.guide-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--teal);
+}
+
+.guide-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #06070d;
+}
+
+.guide-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  gap: 10px;
 }
 
 #hub .lv-head,

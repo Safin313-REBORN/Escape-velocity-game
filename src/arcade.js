@@ -94,6 +94,7 @@
 
     function initMode(m) {
       mode = m;
+      ptr.moved = false;
       const d = DIFF[save.arcadeOpts.diff] || DIFF.pilot;
       const W = window.innerWidth, H = window.innerHeight;
       titleEl.textContent = NAMES[m] || m;
@@ -470,8 +471,8 @@
         if (keys['arrowright'] || keys['d']) st.ang += 2.8 * dt;
         st.thrust = ((keys['arrowup'] || keys['w'] || keys[' '] || ptr.down) && st.fuel > 0) ? 1 : 0;
         if (ptr.down) st.ang = Math.atan2(ptr.y - st.py, ptr.x - st.px);
-        if (st.thrust) { st.vx += Math.cos(st.ang) * 260 * dt; st.vy += Math.sin(st.ang) * 260 * dt; st.fuel = Math.max(0, st.fuel - 16 * dt); }
-        st.vy += 110 * d.spd * dt; st.px += st.vx * dt; st.py += st.vy * dt;
+        if (st.thrust) { st.vx += Math.cos(st.ang) * 240 * dt; st.vy += Math.sin(st.ang) * 240 * dt; st.fuel = Math.max(0, st.fuel - 14 * dt); }
+        st.vy += 72 * d.spd * dt; st.px += st.vx * dt; st.py += st.vy * dt;
         if (st.px < 20) { st.px = 20; st.vx *= -0.4; }
         if (st.px > W - 20) { st.px = W - 20; st.vx *= -0.4; }
         if (st.py >= st.pad.y - 16) {
@@ -508,9 +509,9 @@
         if (pCount === st.nodes.length) { st.score += 1000 * d.mult; recordBest(st.score); st.over = true; toast('Sector conquered! Victory', 'warn'); }
         else if (pCount === 0 && !st.fleets.some(f => f.owner === 1)) { st.over = true; toast('Fleet lost — Click Restart', 'bad'); }
       } else if (mode === 'breakout') {
-        if (keys['arrowleft'] || keys['a']) st.padX -= 520 * dt;
-        if (keys['arrowright'] || keys['d']) st.padX += 520 * dt;
-        if (ptr.down) st.padX = ptr.x;
+        if (keys['arrowleft'] || keys['a']) st.padX -= 540 * dt;
+        if (keys['arrowright'] || keys['d']) st.padX += 540 * dt;
+        if (ptr.moved) st.padX = ptr.x;
         st.padX = clamp(st.padX, st.padW * 0.5 + 12, W - st.padW * 0.5 - 12);
         st.bx += st.vx * dt; st.by += st.vy * dt;
         if (st.bx < 12 || st.bx > W - 12) st.vx *= -1;
@@ -531,14 +532,14 @@
         }
       } else {
         // Star Match sequence memory
-        st.pads.forEach(p => { if (p.lit > 0) p.lit = Math.max(0, p.lit - dt * 2.5); });
+        st.pads.forEach(p => { if (p.lit > 0) p.lit = Math.max(0, p.lit - dt * 3.4); });
         if (st.phase === 'show') {
           st.showT -= dt;
           if (st.showT <= 0) {
             if (st.showIdx < st.seq.length) {
               st.pads[st.seq[st.showIdx]].lit = 1;
               st.showIdx++;
-              st.showT = 0.55;
+              st.showT = 0.65;
             } else {
               st.phase = 'input'; st.inputIdx = 0;
             }
@@ -709,22 +710,28 @@
     }
 
     window.addEventListener('resize', () => { if (active) resize(); });
-    window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; if (active && e.key === 'Escape') close(); });
+    window.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+      if (active && (e.key === ' ' || e.key.startsWith('Arrow'))) e.preventDefault();
+      if (active && e.key === 'Escape') close();
+    });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
     cv.addEventListener('pointerdown', (e) => {
-      ptr.down = true; ptr.x = e.clientX; ptr.y = e.clientY;
+      ptr.down = true; ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved = true;
       if (!active || !state || state.over) return;
       if (mode === 'rts') {
         state.nodes.forEach((n, idx) => {
-          if (Math.hypot(e.clientX - n.x, e.clientY - n.y) < n.r + 12) {
-            if (n.owner === 1 && idx === state.selected) return;
-            if (n.owner === 1 && state.nodes[state.selected]?.owner !== 1) { state.selected = idx; return; }
+          if (Math.hypot(e.clientX - n.x, e.clientY - n.y) < n.r + 14) {
+            if (n.owner === 1) {
+              state.selected = idx;
+              return;
+            }
             const src = state.nodes[state.selected];
-            if (src && src.owner === 1 && src.units >= 2 && idx !== state.selected) {
+            if (src && src.owner === 1 && src.units >= 2) {
               const send = Math.floor(src.units * 0.5); src.units -= send;
               const a = Math.atan2(n.y - src.y, n.x - src.x);
               state.fleets.push({ x: src.x, y: src.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180, dst: n, owner: 1, units: send });
-            } else if (n.owner === 1) state.selected = idx;
+            }
           }
         });
       } else if (mode === 'match' && state.phase === 'input') {
@@ -742,7 +749,7 @@
         });
       }
     });
-    cv.addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; });
+    cv.addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved = true; });
     window.addEventListener('pointerup', () => { ptr.down = false; });
 
     document.querySelectorAll('#arc-tabs .sec-tab[data-arc]').forEach(btn => {
