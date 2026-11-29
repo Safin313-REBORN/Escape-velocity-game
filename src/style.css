@@ -309,8 +309,51 @@ h1 span {
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
+}
+
+.lv-summary {
+  font: 700 12px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .16em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.sec-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.sec-tab {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(241, 234, 219, .04);
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: border-color .15s, color .15s, background .15s;
+}
+
+.sec-tab:hover {
+  color: var(--ink);
+  border-color: rgba(241, 234, 219, .35);
+}
+
+.sec-tab.on {
+  color: #150805;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.sec-tab:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 
 .lv-head h2 {

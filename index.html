@@ -320,8 +320,51 @@ h1 span {
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
+}
+
+.lv-summary {
+  font: 700 12px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .16em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.sec-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.sec-tab {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(241, 234, 219, .04);
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: border-color .15s, color .15s, background .15s;
+}
+
+.sec-tab:hover {
+  color: var(--ink);
+  border-color: rgba(241, 234, 219, .35);
+}
+
+.sec-tab.on {
+  color: #150805;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.sec-tab:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 
 .lv-head h2 {
@@ -917,12 +960,15 @@ body[data-screen=play] .keys {
     <div>
       <div class="kicker" style="margin:0 0 8px">Mission select</div>
       <h2>Twenty sectors. One way out.</h2>
+      <div class="lv-summary" id="lv-summary">STARS 0 / 60 · CORES 0 / 0</div>
     </div>
     <div class="row">
+      <button class="btn" id="btn-rand-sector">Random Sector</button>
       <button class="btn" id="unlockAll">Unlock all levels</button>
       <button class="btn" id="levels-back">Back</button>
     </div>
   </div>
+  <div class="sec-tabs" id="sec-tabs" role="tablist" aria-label="Filter by sector"></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -2309,10 +2355,38 @@ body[data-screen=play] .keys {
     Snd.click();
   }
 
+  let sectorFilter = 'All';
+
   function buildLevelGrid() {
+    const tabs = $('sec-tabs');
     const grid = $('grid');
+    const sectors = ['All', 'Cradle', 'Drift', 'Deep', 'Beyond', 'Rift', 'Void'];
+    tabs.innerHTML = '';
+    sectors.forEach((sec) => {
+      const count = sec === 'All' ? LEVELS.length : LEVELS.filter(L => L.sector === sec).length;
+      const b = document.createElement('button');
+      b.className = 'sec-tab' + (sectorFilter === sec ? ' on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(sectorFilter === sec));
+      b.textContent = `${sec} (${count})`;
+      b.onclick = () => { sectorFilter = sec; Snd.click(); buildLevelGrid(); };
+      tabs.appendChild(b);
+    });
+
+    let totalStars = 0, totalCores = 0, maxCores = 0;
+    LEVELS.forEach((L) => {
+      maxCores += L.cores.length;
+      const best = save.best[L.id];
+      if (best) {
+        totalStars += best.stars || 0;
+        totalCores += best.cores || 0;
+      }
+    });
+    $('lv-summary').textContent = `STARS ${totalStars} / ${LEVELS.length * 3} · CORES ${totalCores} / ${maxCores}`;
+
     grid.innerHTML = '';
     LEVELS.forEach((L, i) => {
+      if (sectorFilter !== 'All' && L.sector !== sectorFilter) return;
       const b = document.createElement('button');
       b.className = 'card';
       const unlocked = isUnlocked(i);
@@ -2660,6 +2734,10 @@ body[data-screen=play] .keys {
     loadCustomLevel(makeProceduralLevel(Math.floor(Math.random() * 99999), G.gameMode === 'sandbox'), G.gameMode);
   };
   $('sb-exit').onclick = () => { G.gameMode = 'campaign'; Snd.click(); show('title'); };
+  $('btn-rand-sector').onclick = () => {
+    Snd.init(); Snd.click();
+    loadCustomLevel(makeProceduralLevel(Math.floor(Math.random() * 99999), false), 'daily');
+  };
   $('levels-back').onclick = () => { Snd.click(); show('title'); };
   $('unlockAll').onclick = () => { save.unlockAll = !save.unlockAll; persist(); buildLevelGrid(); };
   $('btn-pause').onclick = () => pause(true);

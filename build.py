@@ -74,12 +74,15 @@ HTML = f"""<!doctype html>
     <div>
       <div class="kicker" style="margin:0 0 8px">Mission select</div>
       <h2>Twenty sectors. One way out.</h2>
+      <div class="lv-summary" id="lv-summary">STARS 0 / 60 · CORES 0 / 0</div>
     </div>
     <div class="row">
+      <button class="btn" id="btn-rand-sector">Random Sector</button>
       <button class="btn" id="unlockAll">Unlock all levels</button>
       <button class="btn" id="levels-back">Back</button>
     </div>
   </div>
+  <div class="sec-tabs" id="sec-tabs" role="tablist" aria-label="Filter by sector"></div>
   <div class="grid" id="grid"></div>
 </section>
 

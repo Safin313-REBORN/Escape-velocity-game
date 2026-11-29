@@ -693,10 +693,38 @@
     Snd.click();
   }
 
+  let sectorFilter = 'All';
+
   function buildLevelGrid() {
+    const tabs = $('sec-tabs');
     const grid = $('grid');
+    const sectors = ['All', 'Cradle', 'Drift', 'Deep', 'Beyond', 'Rift', 'Void'];
+    tabs.innerHTML = '';
+    sectors.forEach((sec) => {
+      const count = sec === 'All' ? LEVELS.length : LEVELS.filter(L => L.sector === sec).length;
+      const b = document.createElement('button');
+      b.className = 'sec-tab' + (sectorFilter === sec ? ' on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(sectorFilter === sec));
+      b.textContent = `${sec} (${count})`;
+      b.onclick = () => { sectorFilter = sec; Snd.click(); buildLevelGrid(); };
+      tabs.appendChild(b);
+    });
+
+    let totalStars = 0, totalCores = 0, maxCores = 0;
+    LEVELS.forEach((L) => {
+      maxCores += L.cores.length;
+      const best = save.best[L.id];
+      if (best) {
+        totalStars += best.stars || 0;
+        totalCores += best.cores || 0;
+      }
+    });
+    $('lv-summary').textContent = `STARS ${totalStars} / ${LEVELS.length * 3} · CORES ${totalCores} / ${maxCores}`;
+
     grid.innerHTML = '';
     LEVELS.forEach((L, i) => {
+      if (sectorFilter !== 'All' && L.sector !== sectorFilter) return;
       const b = document.createElement('button');
       b.className = 'card';
       const unlocked = isUnlocked(i);
@@ -1044,6 +1072,10 @@
     loadCustomLevel(makeProceduralLevel(Math.floor(Math.random() * 99999), G.gameMode === 'sandbox'), G.gameMode);
   };
   $('sb-exit').onclick = () => { G.gameMode = 'campaign'; Snd.click(); show('title'); };
+  $('btn-rand-sector').onclick = () => {
+    Snd.init(); Snd.click();
+    loadCustomLevel(makeProceduralLevel(Math.floor(Math.random() * 99999), false), 'daily');
+  };
   $('levels-back').onclick = () => { Snd.click(); show('title'); };
   $('unlockAll').onclick = () => { save.unlockAll = !save.unlockAll; persist(); buildLevelGrid(); };
   $('btn-pause').onclick = () => pause(true);
