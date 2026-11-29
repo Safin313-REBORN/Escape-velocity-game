@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Bundles src/style.css, src/sim.js, src/levels.js, and src/game.js into a self-contained index.html."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+
+css = (SRC / "style.css").read_text(encoding="utf-8")
+sim = (SRC / "sim.js").read_text(encoding="utf-8")
+levels = (SRC / "levels.js").read_text(encoding="utf-8")
+game = (SRC / "game.js").read_text(encoding="utf-8")
+
+HTML = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escape Velocity</title>
+<meta name="description" content="A gravity-slingshot puzzle game. Launch a probe through orbiting worlds, black holes and mine fields to reach the wormhole. BCSS Game Jam 2026 - Out of This World.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+{css}
+</style>
+</head>
+<body data-screen="title">
+<canvas id="game" aria-label="Escape Velocity game board"></canvas>
+
+<section id="title" class="screen on">
+  <div class="t-wrap">
+    <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
+    <h1>Escape<span>Velocity</span></h1>
+    <p class="tag">Slingshot a stranded probe from world to world. Bend your path around gravity, dodge mines, and find the way out of this sector.</p>
+    <div class="row">
+      <button class="btn primary" id="btn-start">Launch</button>
+      <button class="btn" id="btn-levels">Select sector</button>
+    </div>
+    <div class="how">
+      <div><b>DRAG</b>pull back, release</div>
+      <div><b>SPACE</b>slow time &middot; SHIFT fast-forward</div>
+      <div><b>R &middot; M &middot; ESC</b>retry &middot; mute &middot; pause</div>
+    </div>
+  </div>
+  <div class="credit">Drag anywhere to aim. Dotted line = predicted flight.</div>
+</section>
+
+<section id="levels" class="screen">
+  <div class="lv-head">
+    <div>
+      <div class="kicker" style="margin:0 0 8px">Mission select</div>
+      <h2>Twenty sectors. One way out.</h2>
+    </div>
+    <div class="row">
+      <button class="btn" id="unlockAll">Unlock all levels</button>
+      <button class="btn" id="levels-back">Back</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div id="hud" aria-live="polite">
+  <div class="hud-l">
+    <div id="hud-sector"></div>
+    <div id="hud-name"></div>
+    <div class="stats">
+      <span>LAUNCHES <b id="hud-launches">0</b> / PAR <b id="hud-par">2</b></span>
+      <span>CORES <b id="hud-cores">0/0</b></span>
+    </div>
+  </div>
+  <div class="hud-r">
+    <button class="ibtn" id="btn-restart" title="Restart (R)" aria-label="Restart level">&#8635;</button>
+    <button class="ibtn" id="btn-mute" title="Mute (M)" aria-label="Toggle sound" aria-pressed="false">&#9835;</button>
+    <button class="ibtn" id="btn-pause" title="Pause (Esc)" aria-label="Pause">II</button>
+  </div>
+</div>
+
+<div id="sector-card"></div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div class="keys">DRAG aim &middot; SPACE slow &middot; SHIFT fast &middot; R retry</div>
+
+<section id="win" class="screen">
+  <div class="panel">
+    <div class="sub" id="win-sector"></div>
+    <h3 id="win-title"></h3>
+    <div id="win-stars"><i></i><i></i><i></i></div>
+    <div class="res">
+      <div>LAUNCHES<b id="win-launches"></b></div>
+      <div>CORES<b id="win-cores"></b></div>
+    </div>
+    <p id="win-msg"></p>
+    <div class="stack">
+      <button class="btn primary" id="win-next">Next sector (N)</button>
+      <button class="btn primary" id="win-final">You escaped! Back to sectors</button>
+      <button class="btn" id="win-retry">Replay for stars</button>
+      <button class="btn" id="win-levels">All sectors</button>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="screen">
+  <div class="panel">
+    <div class="sub">Paused</div>
+    <h3>Hold position</h3>
+    <div class="stack">
+      <button class="btn primary" id="pause-resume">Resume</button>
+      <button class="btn" id="pause-assist">Trajectory: Long</button>
+      <button class="btn" id="pause-restart">Restart level</button>
+      <button class="btn" id="pause-levels">All sectors</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{sim}
+{levels}
+{game}
+</script>
+</body>
+</html>
+"""
+
+(ROOT / "index.html").write_text(HTML, encoding="utf-8")
+print(f"Built index.html ({len(HTML)} bytes)")
