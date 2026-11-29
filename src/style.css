@@ -211,6 +211,76 @@ button {
   padding: 13px 22px;
 }
 
+.title-reel {
+  position: fixed;
+  left: 4vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(300px, 23vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--panel);
+  text-align: left;
+  transition: transform .2s, border-color .2s;
+}
+
+.title-reel:hover {
+  transform: translateY(calc(-50% - 4px));
+  border-color: var(--teal);
+}
+
+.title-reel video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #06070d;
+}
+
+.title-reel-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  font: 700 10px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.title-footer {
+  position: fixed;
+  left: 4vw;
+  right: 4vw;
+  bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font: 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .08em;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.title-footer a {
+  pointer-events: auto;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.title-footer a:hover {
+  color: var(--teal);
+}
+
+@media (max-width: 1080px) {
+  .title-reel {
+    display: none;
+  }
+}
+
 /* How-To-Play Briefing Modal */
 #howto-modal {
   align-items: center;

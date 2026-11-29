@@ -1083,6 +1083,7 @@
   }
 
   $('btn-guide').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('title'); };
+  if ($('title-reel-btn')) $('title-reel-btn').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('title'); };
   $('levels-guide').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('levels'); };
   $('guide-back').onclick = () => { Snd.click(); show(guideReturn); };
 

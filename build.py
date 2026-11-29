@@ -61,6 +61,10 @@ HTML = f"""<!doctype html>
 </section>
 
 <section id="title" class="screen">
+  <button class="title-reel" id="title-reel-btn" aria-label="Open sector video guides">
+    <video id="title-reel-vid" src="videos/cradle.mp4" autoplay loop muted playsinline></video>
+    <div class="title-reel-cap"><span>Sector Preview</span><span style="color:var(--ink)">Watch Guides →</span></div>
+  </button>
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
     <h1>Escape<span>Velocity</span></h1>
@@ -75,6 +79,13 @@ HTML = f"""<!doctype html>
       <button class="btn" id="btn-all-games">All Games</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
+  </div>
+  <div class="title-footer">
+    <span>CREATED BY <b style="color:var(--ink)">SAFIN</b> · BCSS GAME JAM 2026</span>
+    <span style="display:flex;gap:18px">
+      <a href="https://github.com/Safin313-REBORN/Escape-velocity-game" target="_blank" rel="noopener">GitHub (@Safin313-REBORN)</a>
+      <a href="showcase.html">Interactive Showcase</a>
+    </span>
   </div>
 </section>
 

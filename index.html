@@ -222,6 +222,76 @@ button {
   padding: 13px 22px;
 }
 
+.title-reel {
+  position: fixed;
+  left: 4vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(300px, 23vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--panel);
+  text-align: left;
+  transition: transform .2s, border-color .2s;
+}
+
+.title-reel:hover {
+  transform: translateY(calc(-50% - 4px));
+  border-color: var(--teal);
+}
+
+.title-reel video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #06070d;
+}
+
+.title-reel-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  font: 700 10px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.title-footer {
+  position: fixed;
+  left: 4vw;
+  right: 4vw;
+  bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font: 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .08em;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.title-footer a {
+  pointer-events: auto;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.title-footer a:hover {
+  color: var(--teal);
+}
+
+@media (max-width: 1080px) {
+  .title-reel {
+    display: none;
+  }
+}
+
 /* How-To-Play Briefing Modal */
 #howto-modal {
   align-items: center;
@@ -1143,6 +1213,10 @@ body[data-screen=play] .keys {
 </section>
 
 <section id="title" class="screen">
+  <button class="title-reel" id="title-reel-btn" aria-label="Open sector video guides">
+    <video id="title-reel-vid" src="videos/cradle.mp4" autoplay loop muted playsinline></video>
+    <div class="title-reel-cap"><span>Sector Preview</span><span style="color:var(--ink)">Watch Guides →</span></div>
+  </button>
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
     <h1>Escape<span>Velocity</span></h1>
@@ -1157,6 +1231,13 @@ body[data-screen=play] .keys {
       <button class="btn" id="btn-all-games">All Games</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
+  </div>
+  <div class="title-footer">
+    <span>CREATED BY <b style="color:var(--ink)">SAFIN</b> · BCSS GAME JAM 2026</span>
+    <span style="display:flex;gap:18px">
+      <a href="https://github.com/Safin313-REBORN/Escape-velocity-game" target="_blank" rel="noopener">GitHub (@Safin313-REBORN)</a>
+      <a href="showcase.html">Interactive Showcase</a>
+    </span>
   </div>
 </section>
 
@@ -3781,6 +3862,7 @@ body[data-screen=play] .keys {
   }
 
   $('btn-guide').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('title'); };
+  if ($('title-reel-btn')) $('title-reel-btn').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('title'); };
   $('levels-guide').onclick = () => { Snd.init(); Snd.click(); openSectorGuide('levels'); };
   $('guide-back').onclick = () => { Snd.click(); show(guideReturn); };
 
