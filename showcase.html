@@ -51,8 +51,8 @@ h2{font-weight:700;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;margin-b
 .reel-btn:hover{border-color:var(--teal);color:var(--teal)}
 .scrub{flex:1;height:6px;border-radius:999px;background:rgba(241,234,219,.14);position:relative;cursor:pointer}
 .scrub-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--ember));width:0%}
-.chap-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 14px;background:rgba(6,7,13,.82)}
-.chap{font:11px 'Space Mono',monospace;letter-spacing:.08em;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--dim);transition:.15s}
+.chap-row{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 14px;background:rgba(6,7,13,.82)}
+.chap{font:11px 'Space Mono',monospace;letter-spacing:.04em;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);transition:.15s}
 .chap.on,.chap:hover{color:var(--bone);border-color:var(--teal);background:rgba(70,227,200,.12)}
 
 /* Interactive 3D Picture Gallery */
@@ -395,6 +395,32 @@ footer{padding:36px 6vw;border-top:1px solid var(--line);display:flex;justify-co
     if (aim) {
       sCtx.strokeStyle = 'rgba(241,234,219,0.4)'; sCtx.setLineDash([3, 6]); sCtx.lineWidth = 1.5;
       sCtx.beginPath(); sCtx.moveTo(aim.sx, aim.sy); sCtx.lineTo(aim.cx, aim.cy); sCtx.stroke(); sCtx.setLineDash([]);
+      const dx = aim.sx - aim.cx, dy = aim.sy - aim.cy, len = Math.hypot(dx, dy);
+      if (len > 10) {
+        const sp = clamp((len - 10) / 160, 0.15, 1) * 470, a = Math.atan2(dy, dx);
+        let px = aim.sx, py = aim.sy, vx = Math.cos(a) * sp, vy = Math.sin(a) * sp;
+        for (let step = 0; step < 180; step++) {
+          let ax = 0, ay = 0, dead = false;
+          for (const b of bodies) {
+            const bdx = b.x - px, bdy = b.y - py, d2 = bdx * bdx + bdy * bdy + 900;
+            if (d2 < (b.r + 7) * (b.r + 7)) {
+              if (b.type === 'repel') {
+                const d = Math.sqrt(d2) || 1, nx = -bdx / d, ny = -bdy / d, vn = vx * nx + vy * ny;
+                if (vn < 0) { vx -= 1.7 * vn * nx; vy -= 1.7 * vn * ny; }
+              } else { dead = true; break; }
+            }
+            const k = b.m / (d2 * Math.sqrt(d2));
+            ax += bdx * k; ay += bdy * k;
+          }
+          if (dead) break;
+          vx += ax / 120; vy += ay / 120; px += vx / 120; py += vy / 120;
+          if (step % 5 === 0) {
+            const f = 1 - step / 180;
+            sCtx.fillStyle = 'rgba(241,234,219,' + (0.15 + f * 0.7).toFixed(2) + ')';
+            sCtx.beginPath(); sCtx.arc(px, py, 1.2 + f * 2, 0, TAU); sCtx.fill();
+          }
+        }
+      }
     }
   }
 

@@ -454,8 +454,11 @@
     G.got = new Array(G.L.cores.length).fill(false);
     G.trail = [];
     G.slow = false;
+    G.fast = false;
     particles = [];
     G.shake = 0;
+    clearTimeout(toastTimer);
+    if (hud.toast) hud.toast.className = '';
     buildBackground();
     layoutView();
     updateHud();
@@ -816,9 +819,18 @@
     if (e.key === 'Shift' || e.key.toLowerCase() === 'f') G.fast = false;
   });
 
+  window.addEventListener('blur', () => {
+    G.slow = false;
+    G.fast = false;
+    G.aim = null;
+    titleAim = null;
+  });
+
   function pause(on) {
     G.paused = on;
     G.aim = null;
+    G.slow = false;
+    G.fast = false;
     if (on) show('pause');
     else show('play');
     $('pause-assist').textContent = 'Trajectory: ' + ({ long: 'Long', short: 'Short', off: 'Off' })[save.assist];
