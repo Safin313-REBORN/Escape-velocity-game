@@ -8,6 +8,7 @@ SRC = ROOT / "src"
 css = (SRC / "style.css").read_text(encoding="utf-8")
 sim = (SRC / "sim.js").read_text(encoding="utf-8")
 levels = (SRC / "levels.js").read_text(encoding="utf-8")
+arcade = (SRC / "arcade.js").read_text(encoding="utf-8")
 game = (SRC / "game.js").read_text(encoding="utf-8")
 
 HTML = f"""<!doctype html>
@@ -58,6 +59,7 @@ HTML = f"""<!doctype html>
       <button class="mode-btn" id="mode-gauntlet">Gauntlet Run</button>
       <button class="mode-btn" id="mode-daily">Daily Sector</button>
       <button class="mode-btn" id="mode-sandbox">Gravity Sandbox</button>
+      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (4 Games)</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
     <div class="how">
@@ -167,9 +169,31 @@ HTML = f"""<!doctype html>
   <button class="sb-tool" id="sb-exit">Exit</button>
 </div>
 
+<section id="arcade" class="screen" aria-label="Space Arcade games">
+  <canvas id="arcade-canvas" style="position:fixed;inset:0;touch-action:none;cursor:crosshair"></canvas>
+  <div style="position:fixed;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;pointer-events:none;z-index:10">
+    <div style="pointer-events:auto">
+      <div class="kicker" style="margin-bottom:4px">Space Arcade</div>
+      <div id="arc-title" style="font-weight:700;font-size:20px">Starfighter Shooter</div>
+      <div class="stats"><span>SCORE <b id="arc-score">0</b></span><span>BEST <b id="arc-best">0</b></span><span id="arc-meta" style="color:var(--teal)">WAVE 1</span></div>
+    </div>
+    <div class="sec-tabs" id="arc-tabs" style="pointer-events:auto;margin:0">
+      <button class="sec-tab on" data-arc="shooter">Starfighter</button>
+      <button class="sec-tab" data-arc="asteroids">Asteroids</button>
+      <button class="sec-tab" data-arc="defense">Orbital Defense</button>
+      <button class="sec-tab" data-arc="runner">Warp Runner</button>
+    </div>
+    <div class="row" style="pointer-events:auto">
+      <button class="btn" id="arc-restart" style="padding:10px 18px">Restart</button>
+      <button class="btn primary" id="arc-exit" style="padding:10px 18px">Back</button>
+    </div>
+  </div>
+</section>
+
 <script>
 {sim}
 {levels}
+{arcade}
 {game}
 </script>
 </body>

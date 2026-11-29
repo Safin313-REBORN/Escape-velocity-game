@@ -602,7 +602,7 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause'), options: $('options') };
+  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
   let optionsReturn = 'title';
 
   function show(name) {
@@ -1044,6 +1044,8 @@
     show('options');
   }
 
+  const arcadeMgr = window.EV_ARCADE.mountArcade({ $, save, persist, show, toast });
+  $('mode-arcade').onclick = () => { Snd.init(); Snd.click(); arcadeMgr.open('shooter'); };
   $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
   $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
   $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };
