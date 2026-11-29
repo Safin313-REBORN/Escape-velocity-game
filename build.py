@@ -45,6 +45,21 @@ HTML = f"""<!doctype html>
   </div>
 </section>
 
+<section id="hub" class="screen" aria-label="Game type selection">
+  <div class="lv-head">
+    <div>
+      <div class="kicker" style="margin:0 0 8px">Pilot <span id="hub-pilot">GUEST</span> · 11 Game Modes</div>
+      <h2>Select Game Type</h2>
+    </div>
+    <div class="row">
+      <button class="btn" id="hub-options">Options</button>
+      <button class="btn" id="hub-switch">Switch pilot</button>
+    </div>
+  </div>
+  <div class="sec-tabs" id="hub-tabs" role="tablist" aria-label="Filter by game category"></div>
+  <div class="grid" id="hub-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+</section>
+
 <section id="title" class="screen">
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
@@ -54,12 +69,13 @@ HTML = f"""<!doctype html>
       <button class="btn primary" id="btn-start">Launch</button>
       <button class="btn" id="btn-levels">Select sector</button>
       <button class="btn" id="btn-options">Options</button>
+      <button class="btn" id="btn-all-games">All Games</button>
     </div>
     <div class="mode-row">
       <button class="mode-btn" id="mode-gauntlet">Gauntlet Run</button>
       <button class="mode-btn" id="mode-daily">Daily Sector</button>
       <button class="mode-btn" id="mode-sandbox">Gravity Sandbox</button>
-      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (6 Games)</button>
+      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (10 Games)</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
     <div class="how">
@@ -179,11 +195,15 @@ HTML = f"""<!doctype html>
     </div>
     <div class="sec-tabs" id="arc-tabs" style="pointer-events:auto;margin:0">
       <button class="sec-tab on" data-arc="shooter">Starfighter</button>
-      <button class="sec-tab" data-arc="asteroids">Asteroids</button>
-      <button class="sec-tab" data-arc="defense">Orbital Defense</button>
-      <button class="sec-tab" data-arc="runner">Warp Runner</button>
+      <button class="sec-tab" data-arc="tunnel3d">Warp 3D</button>
+      <button class="sec-tab" data-arc="racer3d">Racer 3D</button>
       <button class="sec-tab" data-arc="boss">Boss Duel</button>
-      <button class="sec-tab" data-arc="lander">Solar Lander</button>
+      <button class="sec-tab" data-arc="asteroids">Asteroids</button>
+      <button class="sec-tab" data-arc="defense">Defense</button>
+      <button class="sec-tab" data-arc="lander">Lander</button>
+      <button class="sec-tab" data-arc="rts">RTS</button>
+      <button class="sec-tab" data-arc="breakout">Breakout</button>
+      <button class="sec-tab" data-arc="match">Match</button>
     </div>
     <div class="row" style="pointer-events:auto">
       <button class="btn" id="arc-diff" style="padding:10px 14px">Diff: Pilot</button>

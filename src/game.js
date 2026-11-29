@@ -602,7 +602,7 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
+  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
   let optionsReturn = 'title';
 
   function show(name) {
@@ -1045,7 +1045,56 @@
   }
 
   const arcadeMgr = window.EV_ARCADE.mountArcade({ $, save, persist, show, toast });
-  $('mode-arcade').onclick = () => { Snd.init(); Snd.click(); arcadeMgr.open('shooter'); };
+  let hubFilter = 'All';
+  const HUB_GAMES = [
+    { id: 'ev', title: 'Escape Velocity', cat: 'Physics Puzzle', group: 'Strategy & Puzzle', desc: '20-level gravity slingshot puzzle, Gauntlet, Daily Sector, and Sandbox.' },
+    { id: 'shooter', title: 'Starfighter 3D', cat: 'Space Shooter', group: 'Shooter & Action', desc: 'Animated swept-wing spaceplane vs alien squadrons and power-up cores.' },
+    { id: 'tunnel3d', title: 'Warp Tunnel 3D', cat: '3D Endless Runner', group: '3D & Racing', desc: 'True 3D perspective starfield tunnel—dodge mines and grab cores.' },
+    { id: 'racer3d', title: 'Nebula Racer 3D', cat: '3D Racing', group: '3D & Racing', desc: 'Fly through 3D perspective boost gates at hyper-speed before time runs out.' },
+    { id: 'boss', title: 'Boss Duel', cat: 'Action Boss', group: 'Shooter & Action', desc: 'Battle a multi-phase dreadnought with rotating shields and plasma volleys.' },
+    { id: 'asteroids', title: 'Asteroid Breaker', cat: 'Classic Arcade', group: 'Arcade & Sim', desc: '360° thrust-and-rotate combat against splitting orbital asteroids.' },
+    { id: 'defense', title: 'Orbital Defense', cat: 'Tower Defense', group: 'Arcade & Sim', desc: 'Defend a spinning 3D ocean planet from 360° incoming threats.' },
+    { id: 'lander', title: 'Solar Lander', cat: 'Flight Simulation', group: 'Arcade & Sim', desc: 'Precision thruster landing on an orbital pad under planetary gravity.' },
+    { id: 'rts', title: 'Sector Command', cat: 'Strategy / RTS', group: 'Strategy & Puzzle', desc: 'Send starfighter fleets between worlds to conquer the entire sector.' },
+    { id: 'breakout', title: 'Quantum Breakout', cat: 'Brick Breaker', group: 'Arcade & Sim', desc: 'Deflect an energy core with your paddle to shatter orbital shields.' },
+    { id: 'match', title: 'Star Match', cat: 'Casual Puzzle', group: 'Strategy & Puzzle', desc: 'Watch and repeat escalating orbital light-core sequences.' }
+  ];
+
+  function buildHub() {
+    $('hub-pilot').textContent = save.pilot || 'GUEST';
+    const tabs = $('hub-tabs');
+    const grid = $('hub-grid');
+    const groups = ['All', '3D & Racing', 'Shooter & Action', 'Strategy & Puzzle', 'Arcade & Sim'];
+    tabs.innerHTML = '';
+    groups.forEach((grp) => {
+      const count = grp === 'All' ? HUB_GAMES.length : HUB_GAMES.filter(g => g.group === grp).length;
+      const b = document.createElement('button');
+      b.className = 'sec-tab' + (hubFilter === grp ? ' on' : '');
+      b.textContent = `${grp} (${count})`;
+      b.onclick = () => { hubFilter = grp; Snd.click(); buildHub(); };
+      tabs.appendChild(b);
+    });
+    grid.innerHTML = '';
+    HUB_GAMES.forEach((gm) => {
+      if (hubFilter !== 'All' && gm.group !== hubFilter) return;
+      const card = document.createElement('button');
+      card.className = 'hub-card';
+      const best = gm.id === 'ev'
+        ? `STARS ${Object.values(save.best || {}).reduce((a, b) => a + (b.stars || 0), 0)}/60`
+        : `BEST ${(save.arcadeBest && save.arcadeBest[gm.id]) || 0}`;
+      card.innerHTML = `<span class="hub-cat">${gm.cat}</span><span class="hub-title">${gm.title}</span><span class="hub-desc">${gm.desc}</span><span class="hub-foot"><span>${best}</span><span style="color:var(--teal)">PLAY →</span></span>`;
+      card.onclick = () => {
+        Snd.init(); Snd.click();
+        if (gm.id === 'ev') show('title');
+        else arcadeMgr.open(gm.id, 'hub');
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  $('hub-options').onclick = () => { Snd.init(); Snd.click(); openOptions('hub'); };
+  $('btn-all-games').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
+  $('mode-arcade').onclick = () => { Snd.init(); Snd.click(); arcadeMgr.open('shooter', 'title'); };
   $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
   $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
   $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };
@@ -1127,6 +1176,7 @@
   $('opt-close').onclick = () => {
     Snd.click();
     if (optionsReturn === 'play') pause(true);
+    else if (optionsReturn === 'hub') { buildHub(); show('hub'); }
     else show('title');
   };
   $('win-next').onclick = () => startLevel(G.li + 1);
@@ -1245,7 +1295,7 @@
 
   function update(dt) {
     G.clock += dt;
-    if (G.screen === 'boot' || G.screen === 'title' || G.screen === 'levels') {
+    if (G.screen === 'boot' || G.screen === 'hub' || G.screen === 'title' || G.screen === 'levels') {
       G.T += dt;
       if (G.screen === 'title') updateTitleProbes(dt);
     }
@@ -2021,7 +2071,7 @@
   function render(dt) {
     drawBackground(dt);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (G.screen === 'boot' || G.screen === 'title' || G.screen === 'levels') {
+    if (G.screen === 'boot' || G.screen === 'hub' || G.screen === 'title' || G.screen === 'levels') {
       const L = TITLE;
       drawWorld(L, G.T, false);
       const big = L.planets[0];
@@ -2164,7 +2214,8 @@
       save.pilot = clean;
       persist();
       pilotLabel.textContent = clean || 'GUEST';
-      show('title');
+      buildHub();
+      show('hub');
     };
 
     form.onsubmit = (e) => {
@@ -2172,7 +2223,7 @@
       completeLogin(input.value || 'ORBIT-01');
     };
     $('boot-guest').onclick = () => completeLogin('');
-    $('btn-switch-pilot').onclick = () => {
+    const openSwitchPilot = () => {
       Snd.init();
       Snd.click();
       show('boot');
@@ -2181,6 +2232,8 @@
       form.classList.add('ready');
       setTimeout(() => input.focus(), 60);
     };
+    $('btn-switch-pilot').onclick = openSwitchPilot;
+    $('hub-switch').onclick = openSwitchPilot;
 
     show('boot');
     const delay = reducedMotion ? 50 : 850;

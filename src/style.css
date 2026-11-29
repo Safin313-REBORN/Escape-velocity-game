@@ -294,14 +294,69 @@ h1 span {
   letter-spacing: .06em;
 }
 
-/* Mission select */
-#levels {
+/* Mission select + Game Hub */
+#levels,
+#hub {
   flex-direction: column;
   padding: 34px 5vw;
   background: rgba(5, 6, 11, .78);
   backdrop-filter: blur(10px);
   overflow: auto;
   pointer-events: auto;
+}
+
+.hub-card {
+  position: relative;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  background: var(--panel);
+  transition: transform .2s, border-color .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hub-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--teal);
+}
+
+.hub-card:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.hub-cat {
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .16em;
+  color: var(--teal);
+  text-transform: uppercase;
+}
+
+.hub-title {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -.01em;
+}
+
+.hub-desc {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--dim);
+  flex: 1;
+}
+
+.hub-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  color: var(--gold);
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
 
 .lv-head {
