@@ -18,14 +18,18 @@ Play offline by opening `index.html` directly in any modern browser.
 | **Esc** / **P** | Pause menu (toggle trajectory assist: Long / Short / Off) |
 | **N** | Next level on the result screen |
 
-## Development
+## Development & Architecture
 
 - `src/sim.js` — pure deterministic 120 Hz physics core (no DOM; shared with the solver)
 - `src/levels.js` — 20 levels across 6 sectors (`Cradle`, `Drift`, `Deep`, `Beyond`, `Rift`, `Void`)
-- `src/game.js` — procedural 3D sphere renderer, starfield, particles, Web Audio synth, input, HUD, save data (`ev_save_v1`)
+- `src/arcade.js` — 10 Space Arcade modes (`Starfighter 3D`, `Warp Tunnel 3D`, `Nebula Racer 3D`, `Boss Duel`, `Asteroid Breaker`, `Orbital Defense`, `Solar Lander`, `Sector Command`, `Quantum Breakout`, `Star Match`)
+- `src/game.js` — procedural 3D sphere renderer, starfield, particles, Web Audio synth, input, HUD, local session auth, save data (`ev_save_v1`), local error/session logs (`ev_errors`, `ev_analytics`)
 - `src/style.css` — UI styling using tokens from `DESIGN.md`
 - `build.py` — bundles `src/*` into a single self-contained `index.html`
 - `tools/solve.js` — Node.js brute-force solver that proves all 20 levels solvable
+- `showcase.html` & `legal.css` — interactive showcase, FAQ, site search, contact form, and legal/404 pages (`privacy.html`, `terms.html`, `cookies.html`, `refunds.html`, `404.html`)
+- `videos/` & `remotion/` — Remotion-rendered sector & mode how-to-play briefing videos
+- `sitemap.xml`, `robots.txt`, `llms.txt`, `favicon.svg`, `og-image.png` — SEO, crawler, and social metadata
 
 Rebuild `index.html`:
 
@@ -38,6 +42,12 @@ Run the physics solver on all 20 levels:
 ```bash
 node tools/solve.js
 ```
+
+## Storage, Auth & Debugging
+
+- **Database / API**: 100% static client-side app on GitHub Pages (`Safin313-REBORN/Escape-velocity-game`) with no backend server, no database, and zero frontend API keys.
+- **Auth & Save Data**: Local pilot callsign session + progress stored in browser `localStorage` (`ev_save_v1`, `ev_consent_v1`, `ev_theme`), with JSON backup export, logout, and full data deletion in **Settings**.
+- **Debugging**: Runtime errors and session view counts are captured locally in `sessionStorage` (`ev_errors`, `ev_analytics`) without third-party tracking SDKs.
 
 ## Solver Results
 
