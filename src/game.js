@@ -28,7 +28,7 @@
 
   /* ------------------------------------------------------------------- save */
   const SAVE_KEY = 'ev_save_v1';
-  let save = { best: {}, assist: 'long', muted: false, unlockAll: false };
+  let save = { best: {}, assist: 'long', muted: false, unlockAll: false, pilot: '' };
   try {
     const r = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (r) save = Object.assign(save, r);
@@ -576,7 +576,7 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause') };
+  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause') };
 
   function show(name) {
     G.screen = name;
@@ -1017,7 +1017,7 @@
 
   function update(dt) {
     G.clock += dt;
-    if (G.screen === 'title' || G.screen === 'levels') {
+    if (G.screen === 'boot' || G.screen === 'title' || G.screen === 'levels') {
       G.T += dt;
       if (G.screen === 'title') updateTitleProbes(dt);
     }
@@ -1758,7 +1758,7 @@
   function render(dt) {
     drawBackground(dt);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (G.screen === 'title' || G.screen === 'levels') {
+    if (G.screen === 'boot' || G.screen === 'title' || G.screen === 'levels') {
       const L = TITLE;
       drawWorld(L, G.T, false);
       const big = L.planets[0];
@@ -1882,7 +1882,56 @@
   window.addEventListener('resize', resize);
   buildMineSprite();
   resize();
-  show('title');
+
+  // Boot sequence & pilot callsign login
+  function runBootSequence() {
+    const fill = $('boot-fill');
+    const status = $('boot-status');
+    const form = $('boot-form');
+    const input = $('pilot-input');
+    const pilotLabel = $('pilot-name');
+
+    if (save.pilot) input.value = save.pilot;
+    pilotLabel.textContent = save.pilot || 'GUEST';
+
+    const completeLogin = (name) => {
+      Snd.init();
+      Snd.click();
+      const clean = (name || '').trim().toUpperCase().slice(0, 16);
+      save.pilot = clean;
+      persist();
+      pilotLabel.textContent = clean || 'GUEST';
+      show('title');
+    };
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      completeLogin(input.value || 'ORBIT-01');
+    };
+    $('boot-guest').onclick = () => completeLogin('');
+    $('btn-switch-pilot').onclick = () => {
+      Snd.init();
+      Snd.click();
+      show('boot');
+      fill.style.width = '100%';
+      status.textContent = 'Pilot link ready';
+      form.classList.add('ready');
+      setTimeout(() => input.focus(), 60);
+    };
+
+    show('boot');
+    const delay = reducedMotion ? 50 : 850;
+    requestAnimationFrame(() => {
+      fill.style.width = '100%';
+    });
+    setTimeout(() => {
+      status.textContent = save.pilot ? `Welcome back, ${save.pilot}` : 'Telemetry online';
+      form.classList.add('ready');
+      input.focus();
+    }, delay);
+  }
+
+  runBootSequence();
 
   window.__EV = { G, loadLevel, startLevel, launchProbe, LEVELS, save, show, EV };
   requestAnimationFrame(frame);

@@ -71,6 +71,127 @@ button {
   pointer-events: auto;
 }
 
+/* Boot & Pilot Login */
+#boot {
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 7, 13, .92);
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.boot-box {
+  width: min(420px, 90vw);
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(14, 15, 24, .92);
+  animation: pop .45s cubic-bezier(.2, 1.3, .4, 1);
+}
+
+.boot-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--teal);
+  border-right-color: var(--ember);
+  animation: spin 1.1s linear infinite;
+  margin-bottom: 18px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.boot-bar {
+  height: 3px;
+  width: 100%;
+  background: rgba(241, 234, 219, .12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 14px 0 22px;
+}
+
+.boot-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--ember));
+  transition: width .85s cubic-bezier(.2, .8, .2, 1);
+}
+
+.boot-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .35s, transform .35s;
+}
+
+.boot-form.ready {
+  opacity: 1;
+  transform: none;
+}
+
+.boot-label {
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .2em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.boot-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(6, 7, 13, .85);
+  color: var(--ink);
+  font: 600 15px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.boot-input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-color: var(--teal);
+}
+
+.boot-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.boot-actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.pilot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font: 11px 'Space Mono', ui-monospace, monospace;
+  color: var(--dim);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.pilot-chip button {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pilot-chip button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
 /* Title */
 #title {
   align-items: center;
@@ -647,9 +768,16 @@ body[data-screen=play] .keys {
 
 @media (prefers-reduced-motion: reduce) {
   .panel,
+  .boot-box,
   #win-stars i.f {
     animation: none;
   }
+  .boot-ring {
+    animation: none;
+    border-top-color: var(--teal);
+  }
+  .boot-fill,
+  .boot-form,
   .btn,
   .card {
     transition: none;
@@ -662,10 +790,27 @@ body[data-screen=play] .keys {
 
 </style>
 </head>
-<body data-screen="title">
+<body data-screen="boot">
 <canvas id="game" aria-label="Escape Velocity game board"></canvas>
 
-<section id="title" class="screen on">
+<section id="boot" class="screen on" aria-label="Probe boot and pilot sign-in">
+  <div class="boot-box">
+    <div class="boot-ring" aria-hidden="true"></div>
+    <div class="kicker" style="margin-bottom:8px">Probe Link · 120 Hz Core</div>
+    <h2 id="boot-status" style="font-size:26px;letter-spacing:-.02em">Initializing telemetry...</h2>
+    <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+    <form class="boot-form" id="boot-form">
+      <label class="boot-label" for="pilot-input">Pilot Callsign</label>
+      <input class="boot-input" id="pilot-input" type="text" maxlength="16" placeholder="ORBIT-01" autocomplete="nickname">
+      <div class="boot-actions">
+        <button type="submit" class="btn primary" id="boot-enter">Enter Sector</button>
+        <button type="button" class="btn" id="boot-guest">Guest</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="title" class="screen">
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
     <h1>Escape<span>Velocity</span></h1>
@@ -674,6 +819,7 @@ body[data-screen=play] .keys {
       <button class="btn primary" id="btn-start">Launch</button>
       <button class="btn" id="btn-levels">Select sector</button>
     </div>
+    <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
     <div class="how">
       <div><b>DRAG</b>pull back, release</div>
       <div><b>SPACE</b>slow time &middot; SHIFT fast-forward</div>
@@ -1387,7 +1533,7 @@ body[data-screen=play] .keys {
 
   /* ------------------------------------------------------------------- save */
   const SAVE_KEY = 'ev_save_v1';
-  let save = { best: {}, assist: 'long', muted: false, unlockAll: false };
+  let save = { best: {}, assist: 'long', muted: false, unlockAll: false, pilot: '' };
   try {
     const r = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (r) save = Object.assign(save, r);
@@ -1935,7 +2081,7 @@ body[data-screen=play] .keys {
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause') };
+  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause') };
 
   function show(name) {
     G.screen = name;
@@ -2376,7 +2522,7 @@ body[data-screen=play] .keys {
 
   function update(dt) {
     G.clock += dt;
-    if (G.screen === 'title' || G.screen === 'levels') {
+    if (G.screen === 'boot' || G.screen === 'title' || G.screen === 'levels') {
       G.T += dt;
       if (G.screen === 'title') updateTitleProbes(dt);
     }
@@ -3117,7 +3263,7 @@ body[data-screen=play] .keys {
   function render(dt) {
     drawBackground(dt);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (G.screen === 'title' || G.screen === 'levels') {
+    if (G.screen === 'boot' || G.screen === 'title' || G.screen === 'levels') {
       const L = TITLE;
       drawWorld(L, G.T, false);
       const big = L.planets[0];
@@ -3241,7 +3387,56 @@ body[data-screen=play] .keys {
   window.addEventListener('resize', resize);
   buildMineSprite();
   resize();
-  show('title');
+
+  // Boot sequence & pilot callsign login
+  function runBootSequence() {
+    const fill = $('boot-fill');
+    const status = $('boot-status');
+    const form = $('boot-form');
+    const input = $('pilot-input');
+    const pilotLabel = $('pilot-name');
+
+    if (save.pilot) input.value = save.pilot;
+    pilotLabel.textContent = save.pilot || 'GUEST';
+
+    const completeLogin = (name) => {
+      Snd.init();
+      Snd.click();
+      const clean = (name || '').trim().toUpperCase().slice(0, 16);
+      save.pilot = clean;
+      persist();
+      pilotLabel.textContent = clean || 'GUEST';
+      show('title');
+    };
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      completeLogin(input.value || 'ORBIT-01');
+    };
+    $('boot-guest').onclick = () => completeLogin('');
+    $('btn-switch-pilot').onclick = () => {
+      Snd.init();
+      Snd.click();
+      show('boot');
+      fill.style.width = '100%';
+      status.textContent = 'Pilot link ready';
+      form.classList.add('ready');
+      setTimeout(() => input.focus(), 60);
+    };
+
+    show('boot');
+    const delay = reducedMotion ? 50 : 850;
+    requestAnimationFrame(() => {
+      fill.style.width = '100%';
+    });
+    setTimeout(() => {
+      status.textContent = save.pilot ? `Welcome back, ${save.pilot}` : 'Telemetry online';
+      form.classList.add('ready');
+      input.focus();
+    }, delay);
+  }
+
+  runBootSequence();
 
   window.__EV = { G, loadLevel, startLevel, launchProbe, LEVELS, save, show, EV };
   requestAnimationFrame(frame);

@@ -24,10 +24,27 @@ HTML = f"""<!doctype html>
 {css}
 </style>
 </head>
-<body data-screen="title">
+<body data-screen="boot">
 <canvas id="game" aria-label="Escape Velocity game board"></canvas>
 
-<section id="title" class="screen on">
+<section id="boot" class="screen on" aria-label="Probe boot and pilot sign-in">
+  <div class="boot-box">
+    <div class="boot-ring" aria-hidden="true"></div>
+    <div class="kicker" style="margin-bottom:8px">Probe Link · 120 Hz Core</div>
+    <h2 id="boot-status" style="font-size:26px;letter-spacing:-.02em">Initializing telemetry...</h2>
+    <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+    <form class="boot-form" id="boot-form">
+      <label class="boot-label" for="pilot-input">Pilot Callsign</label>
+      <input class="boot-input" id="pilot-input" type="text" maxlength="16" placeholder="ORBIT-01" autocomplete="nickname">
+      <div class="boot-actions">
+        <button type="submit" class="btn primary" id="boot-enter">Enter Sector</button>
+        <button type="button" class="btn" id="boot-guest">Guest</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="title" class="screen">
   <div class="t-wrap">
     <div class="kicker">BCSS Game Jam 2026 · Out of This World</div>
     <h1>Escape<span>Velocity</span></h1>
@@ -36,6 +53,7 @@ HTML = f"""<!doctype html>
       <button class="btn primary" id="btn-start">Launch</button>
       <button class="btn" id="btn-levels">Select sector</button>
     </div>
+    <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
     <div class="how">
       <div><b>DRAG</b>pull back, release</div>
       <div><b>SPACE</b>slow time &middot; SHIFT fast-forward</div>
