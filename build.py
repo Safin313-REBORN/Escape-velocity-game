@@ -54,6 +54,7 @@ HTML = f"""<!doctype html>
     <div class="row">
       <button class="btn" id="hub-options">Options</button>
       <button class="btn" id="hub-switch">Switch pilot</button>
+      <button class="btn" id="hub-back">Back</button>
     </div>
   </div>
   <div class="sec-tabs" id="hub-tabs" role="tablist" aria-label="Filter by game category"></div>
@@ -70,13 +71,11 @@ HTML = f"""<!doctype html>
     <h1>Escape<span>Velocity</span></h1>
     <div class="menu-stack" role="navigation" aria-label="Main Menu">
       <button class="btn primary" id="btn-start">Start Game</button>
-      <button class="btn" id="btn-levels">Load Sector</button>
-      <button class="btn" id="mode-gauntlet">Gauntlet Run</button>
-      <button class="btn" id="mode-daily">Daily Sector</button>
-      <button class="btn" id="mode-sandbox">Gravity Sandbox</button>
-      <button class="btn" id="btn-guide">How to Play (Videos)</button>
+      <button class="btn" id="btn-levels">Load Game</button>
+      <button class="btn" id="btn-account">Account / User</button>
+      <button class="btn" id="btn-guide">How to Play</button>
       <button class="btn" id="btn-options">Settings</button>
-      <button class="btn" id="btn-all-games">All Games</button>
+      <button class="btn" id="btn-exit">Exit</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
   </div>

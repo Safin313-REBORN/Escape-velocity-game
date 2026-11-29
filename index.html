@@ -1212,6 +1212,7 @@ body[data-screen=play] .keys {
     <div class="row">
       <button class="btn" id="hub-options">Options</button>
       <button class="btn" id="hub-switch">Switch pilot</button>
+      <button class="btn" id="hub-back">Back</button>
     </div>
   </div>
   <div class="sec-tabs" id="hub-tabs" role="tablist" aria-label="Filter by game category"></div>
@@ -1228,13 +1229,11 @@ body[data-screen=play] .keys {
     <h1>Escape<span>Velocity</span></h1>
     <div class="menu-stack" role="navigation" aria-label="Main Menu">
       <button class="btn primary" id="btn-start">Start Game</button>
-      <button class="btn" id="btn-levels">Load Sector</button>
-      <button class="btn" id="mode-gauntlet">Gauntlet Run</button>
-      <button class="btn" id="mode-daily">Daily Sector</button>
-      <button class="btn" id="mode-sandbox">Gravity Sandbox</button>
-      <button class="btn" id="btn-guide">How to Play (Videos)</button>
+      <button class="btn" id="btn-levels">Load Game</button>
+      <button class="btn" id="btn-account">Account / User</button>
+      <button class="btn" id="btn-guide">How to Play</button>
       <button class="btn" id="btn-options">Settings</button>
-      <button class="btn" id="btn-all-games">All Games</button>
+      <button class="btn" id="btn-exit">Exit</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
   </div>
@@ -4076,7 +4075,7 @@ body[data-screen=play] .keys {
       hubCanvases.push({ cvs, id: gm.id });
       card.onclick = () => {
         Snd.init(); Snd.click();
-        if (gm.id === 'ev') openHowTo('ev', 'title');
+        if (gm.id === 'ev') openHowTo('ev', 'hub');
         else openHowTo(gm.id, 'hub');
       };
       grid.appendChild(card);
@@ -4128,18 +4127,19 @@ body[data-screen=play] .keys {
   };
 
   $('hub-options').onclick = () => { Snd.init(); Snd.click(); openOptions('hub'); };
-  $('btn-all-games').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
-  $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
+  if ($('hub-back')) $('hub-back').onclick = () => { Snd.click(); show('title'); };
+  $('btn-start').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
   $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
   $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };
-  $('mode-gauntlet').onclick = () => { G.gameMode = 'gauntlet'; G.gauntletTime = 0; startLevel(0); };
-  $('mode-daily').onclick = () => {
+  // Remove unused title mode listeners safely if not in DOM
+  if ($('mode-gauntlet')) $('mode-gauntlet').onclick = () => { G.gameMode = 'gauntlet'; G.gauntletTime = 0; startLevel(0); };
+  if ($('mode-daily')) $('mode-daily').onclick = () => {
     Snd.init(); Snd.click();
     const d = new Date();
     const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     loadCustomLevel(makeProceduralLevel(seed, false), 'daily');
   };
-  $('mode-sandbox').onclick = () => {
+  if ($('mode-sandbox')) $('mode-sandbox').onclick = () => {
     Snd.init(); Snd.click();
     G.sbTool = 'launch';
     document.querySelectorAll('#sandbox-bar .sb-tool[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === 'launch'));
@@ -5255,8 +5255,7 @@ body[data-screen=play] .keys {
       save.pilot = clean;
       persist();
       pilotLabel.textContent = clean || 'GUEST';
-      buildHub();
-      show('hub');
+      show('title');
     };
 
     form.onsubmit = (e) => {
@@ -5274,6 +5273,12 @@ body[data-screen=play] .keys {
       setTimeout(() => input.focus(), 60);
     };
     $('btn-switch-pilot').onclick = openSwitchPilot;
+    if ($('btn-account')) $('btn-account').onclick = openSwitchPilot;
+    if ($('btn-exit')) $('btn-exit').onclick = () => {
+      Snd.click();
+      toast('Session closed', 'warn');
+      openSwitchPilot();
+    };
     $('hub-switch').onclick = openSwitchPilot;
 
     show('boot');

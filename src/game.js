@@ -1284,7 +1284,7 @@
       hubCanvases.push({ cvs, id: gm.id });
       card.onclick = () => {
         Snd.init(); Snd.click();
-        if (gm.id === 'ev') openHowTo('ev', 'title');
+        if (gm.id === 'ev') openHowTo('ev', 'hub');
         else openHowTo(gm.id, 'hub');
       };
       grid.appendChild(card);
@@ -1336,18 +1336,19 @@
   };
 
   $('hub-options').onclick = () => { Snd.init(); Snd.click(); openOptions('hub'); };
-  $('btn-all-games').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
-  $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
+  if ($('hub-back')) $('hub-back').onclick = () => { Snd.click(); show('title'); };
+  $('btn-start').onclick = () => { Snd.init(); Snd.click(); buildHub(); show('hub'); };
   $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
   $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };
-  $('mode-gauntlet').onclick = () => { G.gameMode = 'gauntlet'; G.gauntletTime = 0; startLevel(0); };
-  $('mode-daily').onclick = () => {
+  // Remove unused title mode listeners safely if not in DOM
+  if ($('mode-gauntlet')) $('mode-gauntlet').onclick = () => { G.gameMode = 'gauntlet'; G.gauntletTime = 0; startLevel(0); };
+  if ($('mode-daily')) $('mode-daily').onclick = () => {
     Snd.init(); Snd.click();
     const d = new Date();
     const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
     loadCustomLevel(makeProceduralLevel(seed, false), 'daily');
   };
-  $('mode-sandbox').onclick = () => {
+  if ($('mode-sandbox')) $('mode-sandbox').onclick = () => {
     Snd.init(); Snd.click();
     G.sbTool = 'launch';
     document.querySelectorAll('#sandbox-bar .sb-tool[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === 'launch'));
@@ -2463,8 +2464,7 @@
       save.pilot = clean;
       persist();
       pilotLabel.textContent = clean || 'GUEST';
-      buildHub();
-      show('hub');
+      show('title');
     };
 
     form.onsubmit = (e) => {
@@ -2482,6 +2482,12 @@
       setTimeout(() => input.focus(), 60);
     };
     $('btn-switch-pilot').onclick = openSwitchPilot;
+    if ($('btn-account')) $('btn-account').onclick = openSwitchPilot;
+    if ($('btn-exit')) $('btn-exit').onclick = () => {
+      Snd.click();
+      toast('Session closed', 'warn');
+      openSwitchPilot();
+    };
     $('hub-switch').onclick = openSwitchPilot;
 
     show('boot');
