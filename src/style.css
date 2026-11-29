@@ -159,6 +159,49 @@ button {
   justify-content: center;
 }
 
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim);
+  text-align: left;
+  margin-top: 4px;
+}
+
+.consent-row input {
+  margin-top: 2px;
+  accent-color: var(--teal);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+#consent-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(680px, 94vw);
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(14, 15, 24, .96);
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  z-index: 30;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+#consent-banner.on {
+  display: flex;
+}
+
 .pilot-chip {
   display: inline-flex;
   align-items: center;

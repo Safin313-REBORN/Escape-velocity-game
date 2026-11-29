@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — Escape Velocity</title>
+<meta name="description" content="Privacy Policy for Escape Velocity: local-only browser storage, zero third-party tracking SDKs, age 13+ consent, and instant data deletion.">
+<link rel="canonical" href="https://safin313-reborn.github.io/Escape-velocity-game/privacy.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:title" content="Privacy Policy — Escape Velocity">
+<meta property="og:image" content="https://safin313-reborn.github.io/Escape-velocity-game/og-image.png">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Escape<span>Velocity</span></a>
+  <nav class="top-nav" aria-label="Primary">
+    <a href="index.html">Play Game</a>
+    <a href="showcase.html">Showcase</a>
+    <a href="terms.html">Terms</a>
+    <a href="cookies.html">Cookies</a>
+  </nav>
+</header>
+<main>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Privacy Policy</span></nav>
+  <h1>Privacy Policy</h1>
+  <p>Last updated: November 30, 2026. Operated by Safin Studio (@Safin313-REBORN), Dhaka, Bangladesh.</p>
+
+  <h2>1. Only Necessary Data Collected</h2>
+  <p>Escape Velocity runs 100% client-side in your browser. We do not operate user account servers, we do not collect email addresses, and we do not send marketing emails (if any email communication is ever introduced in the future, every message will include a one-click unsubscribe link).</p>
+  <p>If you choose to enter a Pilot Callsign or save game progress, that data (<code>ev_save_v1</code>) is stored strictly in your own browser's <code>localStorage</code> and never leaves your device.</p>
+
+  <h2>2. Third-Party SDKs &amp; Fonts</h2>
+  <p>We do not load third-party analytics, advertising, or tracking SDKs. The only optional external network request is Google Fonts (Space Grotesk and Space Mono, licensed under the SIL Open Font License), with local system font fallbacks if offline.</p>
+
+  <h2>3. Age &amp; Kids' Data Consent</h2>
+  <p>Before saving a custom Pilot Callsign, players must confirm they are 13 years or older (or have parent/guardian consent). Players can also choose <strong>Guest</strong> mode at any time without entering any callsign.</p>
+
+  <h2>4. Data Deletion Requests</h2>
+  <p>Because all save data lives only on your device, you can delete everything immediately below or via <strong>Settings → Reset Save Data</strong> in the game.</p>
+  <div class="card">
+    <button class="btn primary" id="del-data" type="button">Delete My Local Data Now</button>
+    <p id="del-msg" style="margin:12px 0 0;color:var(--teal)" aria-live="polite"></p>
+  </div>
+</main>
+<footer>
+  <span>Safin Studio (@Safin313-REBORN) · MIT License</span>
+  <span><a href="index.html">Game</a> · <a href="terms.html">Terms</a> · <a href="cookies.html">Cookies</a> · <a href="refunds.html">Refunds</a></span>
+</footer>
+<script>
+document.getElementById('del-data').onclick = function () {
+  try { localStorage.removeItem('ev_save_v1'); localStorage.removeItem('ev_consent_v1'); } catch (e) {}
+  document.getElementById('del-msg').textContent = 'All local Escape Velocity save data and consent preferences have been deleted from this browser.';
+};
+</script>
+</body>
+</html>

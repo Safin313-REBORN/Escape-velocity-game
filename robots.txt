@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://safin313-reborn.github.io/Escape-velocity-game/sitemap.xml

@@ -1,0 +1,13 @@
+# Escape Velocity
+
+> A free, offline-capable HTML5 Canvas gravity-slingshot puzzle game and 10-mode Space Arcade built for BCSS Game Jam 2026 by Safin (@Safin313-REBORN).
+
+## Core Pages
+- [Play Escape Velocity](https://safin313-reborn.github.io/Escape-velocity-game/): Main game with 20 solver-verified gravity-slingshot levels, Gauntlet Run, Daily Sector, Gravity Sandbox, and 10 Space Arcade games.
+- [Interactive Showcase](https://safin313-reborn.github.io/Escape-velocity-game/showcase.html): Interactive procedural trailer, 3D-tilt sector cards, and live gravity sandbox.
+
+## Documentation & Legal
+- [Privacy Policy](https://safin313-reborn.github.io/Escape-velocity-game/privacy.html): Local-storage-only data practices, age consent (13+), and data deletion controls.
+- [Terms of Service](https://safin313-reborn.github.io/Escape-velocity-game/terms.html): Usage terms and MIT open-source license details.
+- [Cookie Policy](https://safin313-reborn.github.io/Escape-velocity-game/cookies.html): Browser storage disclosure (`ev_save_v1` in `localStorage`, zero ad/tracking cookies).
+- [Refund Policy](https://safin313-reborn.github.io/Escape-velocity-game/refunds.html): Free-to-play software policy with zero hidden fees or paid tiers.

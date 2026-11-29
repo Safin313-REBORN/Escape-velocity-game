@@ -1,23 +1,50 @@
 #!/usr/bin/env python3
 """Bundles src/style.css, src/sim.js, src/levels.js, and src/game.js into a self-contained index.html."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
-css = (SRC / "style.css").read_text(encoding="utf-8")
-sim = (SRC / "sim.js").read_text(encoding="utf-8")
-levels = (SRC / "levels.js").read_text(encoding="utf-8")
-arcade = (SRC / "arcade.js").read_text(encoding="utf-8")
-game = (SRC / "game.js").read_text(encoding="utf-8")
+def shrink_css(text: str) -> str:
+    text = re.sub(r"/\*[\s\S]*?\*/", "", text)
+    return "\n".join(line.strip() for line in text.splitlines() if line.strip())
+
+def shrink_js(text: str) -> str:
+    # Strip full-line // comments and blank lines safely without touching URLs inside strings
+    text = re.sub(r"/\*[\s\S]*?\*/", "", text)
+    lines = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("//"):
+            continue
+        lines.append(s)
+    return "\n".join(lines)
+
+css = shrink_css((SRC / "style.css").read_text(encoding="utf-8"))
+sim = shrink_js((SRC / "sim.js").read_text(encoding="utf-8"))
+levels = shrink_js((SRC / "levels.js").read_text(encoding="utf-8"))
+arcade = shrink_js((SRC / "arcade.js").read_text(encoding="utf-8"))
+game = shrink_js((SRC / "game.js").read_text(encoding="utf-8"))
 
 HTML = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Escape Velocity</title>
-<meta name="description" content="A gravity-slingshot puzzle game. Launch a probe through orbiting worlds, black holes and mine fields to reach the wormhole. BCSS Game Jam 2026 - Out of This World.">
+<title>Escape Velocity — Gravity Slingshot &amp; 3D Space Arcade</title>
+<meta name="description" content="Play Escape Velocity: a free 20-level gravity-slingshot puzzle game and 10-mode 3D Space Arcade by Safin Studio.">
+<link rel="canonical" href="https://safin313-reborn.github.io/Escape-velocity-game/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Escape Velocity — Gravity Slingshot & 3D Space Arcade">
+<meta property="og:description" content="Slingshot a stranded probe around 3D worlds, black holes, and portals—plus 10 Space Arcade modes.">
+<meta property="og:url" content="https://safin313-reborn.github.io/Escape-velocity-game/">
+<meta property="og:image" content="https://safin313-reborn.github.io/Escape-velocity-game/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{{"@context":"https://schema.org","@graph":[{{"@type":"VideoGame","name":"Escape Velocity","url":"https://safin313-reborn.github.io/Escape-velocity-game/","image":"https://safin313-reborn.github.io/Escape-velocity-game/og-image.png","genre":["Puzzle","Space Shooter","Arcade"],"gamePlatform":"Web Browser","applicationCategory":"Game","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}},{{"@type":"Organization","name":"Safin Studio","url":"https://safin313-reborn.github.io/Escape-velocity-game/","sameAs":["https://github.com/Safin313-REBORN/Escape-velocity-game"],"address":{{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"}}}}]}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -35,8 +62,12 @@ HTML = f"""<!doctype html>
     <h2 id="boot-status" style="font-size:26px;letter-spacing:-.02em">Initializing telemetry...</h2>
     <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
     <form class="boot-form" id="boot-form">
-      <label class="boot-label" for="pilot-input">Pilot Callsign</label>
+      <label class="boot-label" for="pilot-input">Pilot Callsign (Optional)</label>
       <input class="boot-input" id="pilot-input" type="text" maxlength="16" placeholder="ORBIT-01" autocomplete="nickname">
+      <label class="consent-row">
+        <input type="checkbox" id="boot-consent">
+        <span>I am 13+ (or have guardian consent) and agree to save my callsign locally per the <a href="privacy.html" style="color:var(--teal)">Privacy Policy</a>.</span>
+      </label>
       <div class="boot-actions">
         <button type="submit" class="btn primary" id="boot-enter">Enter Sector</button>
         <button type="button" class="btn" id="boot-guest">Guest</button>
@@ -80,10 +111,14 @@ HTML = f"""<!doctype html>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
   </div>
   <div class="title-footer">
-    <span>CREATED BY <b style="color:var(--ink)">SAFIN</b> · BCSS GAME JAM 2026</span>
-    <span style="display:flex;gap:18px">
-      <a href="https://github.com/Safin313-REBORN/Escape-velocity-game" target="_blank" rel="noopener">GitHub (@Safin313-REBORN)</a>
-      <a href="showcase.html">Interactive Showcase</a>
+    <span>CREATED BY <b style="color:var(--ink)">SAFIN STUDIO</b> · BCSS GAME JAM 2026</span>
+    <span style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="https://github.com/Safin313-REBORN/Escape-velocity-game" target="_blank" rel="noopener">GitHub</a>
+      <a href="showcase.html">Showcase</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="cookies.html">Cookies</a>
+      <a href="refunds.html">Refunds</a>
     </span>
   </div>
 </section>
@@ -243,6 +278,14 @@ HTML = f"""<!doctype html>
     </div>
   </div>
 </section>
+
+<div id="consent-banner" role="dialog" aria-label="Browser storage consent">
+  <span>We use local browser storage only to save your game progress and settings—no tracking cookies. <a href="cookies.html" style="color:var(--teal)">Cookie Policy</a></span>
+  <div class="row">
+    <button class="btn" id="consent-essential" style="padding:8px 16px;font-size:12px">Essential Only</button>
+    <button class="btn primary" id="consent-accept" style="padding:8px 16px;font-size:12px">Accept</button>
+  </div>
+</div>
 
 <script>
 {sim}

@@ -1445,8 +1445,12 @@
     persist(); syncOptionsUI(); Snd.click();
   };
   $('opt-reset').onclick = () => {
-    save.best = {}; save.unlockAll = false; persist();
-    toast('Progress cleared', 'warn'); Snd.click();
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('ev_consent_v1'); } catch (e) {}
+    save = { best: {}, assist: 'long', muted: false, unlockAll: false, pilot: '', music: 'on', sfx: true, shake: true, aimSlow: 0.18, arcadeBest: {}, arcadeOpts: { diff: 'pilot', livery: 'ember' } };
+    $('pilot-name').textContent = 'GUEST';
+    syncOptionsUI();
+    toast('All local data deleted', 'warn');
+    Snd.click();
   };
   $('opt-close').onclick = () => {
     Snd.click();
@@ -2486,7 +2490,10 @@
     const input = $('pilot-input');
     const pilotLabel = $('pilot-name');
 
-    if (save.pilot) input.value = save.pilot;
+    if (save.pilot) {
+      input.value = save.pilot;
+      if ($('boot-consent')) $('boot-consent').checked = true;
+    }
     pilotLabel.textContent = save.pilot || 'GUEST';
 
     const completeLogin = (name) => {
@@ -2501,9 +2508,26 @@
 
     form.onsubmit = (e) => {
       e.preventDefault();
+      if ($('boot-consent') && !$('boot-consent').checked) {
+        toast('Confirm 13+ consent or use Guest', 'warn');
+        return;
+      }
       completeLogin(input.value || 'ORBIT-01');
     };
     $('boot-guest').onclick = () => completeLogin('');
+
+    // Equal-weight cookie / localStorage consent banner
+    const banner = $('consent-banner');
+    let hasConsent = false;
+    try { hasConsent = !!localStorage.getItem('ev_consent_v1'); } catch (e) {}
+    if (banner && !hasConsent) banner.classList.add('on');
+    const setConsent = (val) => {
+      try { localStorage.setItem('ev_consent_v1', val); } catch (e) {}
+      if (banner) banner.classList.remove('on');
+      Snd.click();
+    };
+    if ($('consent-accept')) $('consent-accept').onclick = () => setConsent('accepted');
+    if ($('consent-essential')) $('consent-essential').onclick = () => setConsent('essential');
     const openSwitchPilot = () => {
       Snd.init();
       Snd.click();
