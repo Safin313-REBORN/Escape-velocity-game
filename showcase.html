@@ -12,6 +12,9 @@
 <meta property="og:description" content="Watch the interactive procedural trailer and test gravity physics live in the browser.">
 <meta property="og:url" content="https://safin313-reborn.github.io/Escape-velocity-game/showcase.html">
 <meta property="og:image" content="https://safin313-reborn.github.io/Escape-velocity-game/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Escape Velocity gravity-slingshot space game preview">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Escape Velocity Showcase","url":"https://safin313-reborn.github.io/Escape-velocity-game/showcase.html","isPartOf":{"@type":"WebSite","name":"Escape Velocity","url":"https://safin313-reborn.github.io/Escape-velocity-game/"}}
 </script>
@@ -594,7 +597,9 @@ footer{padding:36px 6vw;border-top:1px solid var(--line);display:flex;justify-co
       return;
     }
     lastSubmit = now;
-    ok.textContent = 'Message validated! Opening your email client or use 251-15-858@diu.edu.bd.';
+    ok.textContent = 'Message validated! Opening your email client or email 251-15-858@diu.edu.bd.';
+    const mailUrl = 'mailto:251-15-858@diu.edu.bd?subject=' + encodeURIComponent('Escape Velocity Inquiry from ' + n) + '&body=' + encodeURIComponent('From: ' + n + ' (' + em + ')\n\n' + msg);
+    window.location.href = mailUrl;
     cf.reset();
   };
 
