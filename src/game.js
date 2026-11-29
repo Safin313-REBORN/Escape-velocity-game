@@ -28,7 +28,7 @@
 
   /* ------------------------------------------------------------------- save */
   const SAVE_KEY = 'ev_save_v1';
-  let save = { best: {}, assist: 'long', muted: false, unlockAll: false, pilot: '' };
+  let save = { best: {}, assist: 'long', muted: false, unlockAll: false, pilot: '', music: 'on', sfx: true, shake: true, aimSlow: 0.18 };
   try {
     const r = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (r) save = Object.assign(save, r);
@@ -49,6 +49,8 @@
   const Snd = {
     ctx: null,
     master: null,
+    musicGain: null,
+    sfxGain: null,
     musicFilter: null,
     musicTimer: null,
     init() {
@@ -62,6 +64,14 @@
       this.master = this.ctx.createGain();
       this.master.gain.value = save.muted ? 0 : 0.8;
       this.master.connect(this.ctx.destination);
+
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = save.sfx ? 1 : 0;
+      this.sfxGain.connect(this.master);
+
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = save.music === 'off' ? 0 : save.music === 'soft' ? 0.45 : 1;
+      this.musicGain.connect(this.master);
 
       // Ambient drone + generative music bus
       const g = this.ctx.createGain();
@@ -89,7 +99,7 @@
       lg.connect(g.gain);
       lfo.start();
       lp.connect(g);
-      g.connect(this.master);
+      g.connect(this.musicGain);
 
       // Sparse generative pentatonic space music (D minor / A minor ambient)
       const notes = [146.83, 174.61, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0];
@@ -128,8 +138,13 @@
       persist();
       if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
     },
-    tone(f0, f1, dur, type, vol, delay) {
+    syncPrefs() {
       if (!this.ctx) return;
+      if (this.musicGain) this.musicGain.gain.setTargetAtTime(save.music === 'off' ? 0 : save.music === 'soft' ? 0.45 : 1, this.ctx.currentTime, 0.05);
+      if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(save.sfx ? 1 : 0, this.ctx.currentTime, 0.05);
+    },
+    tone(f0, f1, dur, type, vol, delay) {
+      if (!this.ctx || !save.sfx) return;
       const t = this.ctx.currentTime + (delay || 0);
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -140,12 +155,12 @@
       g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g);
-      g.connect(this.master);
+      g.connect(this.sfxGain || this.master);
       o.start(t);
       o.stop(t + dur + 0.05);
     },
     noise(dur, f0, f1, vol, type) {
-      if (!this.ctx) return;
+      if (!this.ctx || !save.sfx) return;
       const t = this.ctx.currentTime;
       const n = Math.floor(this.ctx.sampleRate * dur);
       const b = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
@@ -162,7 +177,7 @@
       g.gain.value = vol;
       s.connect(f);
       f.connect(g);
-      g.connect(this.master);
+      g.connect(this.sfxGain || this.master);
       s.start(t);
     },
     launch(p) {
@@ -215,6 +230,9 @@
 
   const G = {
     screen: 'title',
+    gameMode: 'campaign',
+    gauntletTime: 0,
+    sbTool: 'launch',
     li: 0,
     L: null,
     T: 0,
@@ -576,18 +594,90 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause') };
+  const screens = { boot: $('boot'), title: $('title'), levels: $('levels'), win: $('win'), pause: $('pause'), options: $('options') };
+  let optionsReturn = 'title';
 
   function show(name) {
     G.screen = name;
     for (const k in screens) screens[k].classList.toggle('on', k === name);
-    document.body.dataset.screen = name === 'pause' ? 'play' : name;
-    $('hud').classList.toggle('on', name === 'play' || name === 'pause' || name === 'win');
+    document.body.dataset.screen = (name === 'pause' || name === 'options') && optionsReturn === 'play' ? 'play' : (name === 'pause' ? 'play' : name);
+    const inGame = name === 'play' || name === 'pause' || name === 'win' || (name === 'options' && optionsReturn === 'play');
+    $('hud').classList.toggle('on', inGame);
+    $('sandbox-bar').classList.toggle('on', name === 'play' && G.gameMode === 'sandbox');
+    $('hud-timer-wrap').style.display = G.gameMode === 'gauntlet' ? '' : 'none';
     layoutView();
+  }
+
+  function makeProceduralLevel(seed, isSandbox) {
+    const r = rng(seed);
+    const pals = ['dust', 'ice', 'moss', 'ember', 'ocean'];
+    const sectors = ['Cradle', 'Drift', 'Deep', 'Beyond', 'Rift', 'Void'];
+    const planets = [
+      { type: 'rock', x: 200, y: 240 + r() * 440, r: 54, m: 350 * 54 * 54, pal: pals[Math.floor(r() * pals.length)] }
+    ];
+    const count = isSandbox ? 2 : (2 + Math.floor(r() * 2));
+    for (let i = 0; i < count; i++) {
+      const px = 520 + i * 310 + (r() - 0.5) * 90;
+      const py = 180 + r() * 540;
+      const roll = r();
+      if (roll < 0.28) planets.push({ type: 'sun', x: px, y: py, r: 58, m: 500 * 58 * 58, pal: 'sun' });
+      else if (roll < 0.52) planets.push({ type: 'hole', x: px, y: py, r: 24, m: 2600000, pal: 'hole' });
+      else if (roll < 0.72) planets.push({ type: 'repel', x: px, y: py, r: 42, m: -1700000, pal: 'repel' });
+      else {
+        const rad = 40 + Math.floor(r() * 24);
+        planets.push({ type: 'rock', x: px, y: py, r: rad, m: 350 * rad * rad, pal: pals[Math.floor(r() * pals.length)], ring: r() < 0.35 });
+      }
+    }
+    const gy = 180 + r() * 540;
+    return {
+      id: seed % 1000,
+      name: isSandbox ? 'Gravity Sandbox' : 'Daily #' + (seed % 10000),
+      sector: sectors[Math.floor(r() * sectors.length)],
+      hint: isSandbox ? 'Pick a tool below to add bodies, or Launch to test trajectories.' : 'Procedural sector. Reach the wormhole.',
+      par: 2,
+      world: { w: 1600, h: 900 },
+      start: { planet: 0, angle: -0.2 },
+      goal: { x: 1410, y: gy, r: 38 },
+      planets,
+      mines: [],
+      portals: [],
+      cores: isSandbox ? [] : [{ x: 640 + r() * 200, y: 200 + r() * 500 }, { x: 1020 + r() * 180, y: 200 + r() * 500 }]
+    };
+  }
+
+  function loadCustomLevel(L, mode) {
+    G.gameMode = mode;
+    G.L = L;
+    prepLevel(G.L);
+    G.T = 0;
+    G.acc = 0;
+    G.mode = 'landed';
+    G.planet = G.L.start.planet;
+    G.ang = G.L.start.angle;
+    G.last = { planet: G.planet, ang: G.ang };
+    G.flight = null;
+    G.launches = 0;
+    G.aim = null;
+    G.got = new Array(G.L.cores.length).fill(false);
+    G.trail = [];
+    G.slow = false;
+    G.fast = false;
+    particles = [];
+    G.shake = 0;
+    clearTimeout(toastTimer);
+    if (hud.toast) hud.toast.className = '';
+    G.paused = false;
+    buildBackground();
+    layoutView();
+    show('play');
+    updateHud();
+    showHint(G.L.hint);
+    sectorCard();
   }
 
   function startLevel(i) {
     Snd.init();
+    if (G.gameMode !== 'gauntlet') G.gameMode = 'campaign';
     G.paused = false;
     loadLevel(i);
     show('play');
@@ -689,7 +779,7 @@
     G.last = { planet: G.planet, ang: G.ang };
     emit(s.x, s.y, 22, { a: dir, spread: 1.2, sp: 90 + power * 200, life: 0.6, size: 2.4, col: '255,170,90' });
     Snd.launch(power);
-    if (!reducedMotion) G.shake = Math.max(G.shake, 2 + power * 3);
+    if (!reducedMotion && save.shake) G.shake = Math.max(G.shake, 2 + power * 3);
     updateHud();
     hud.hint.classList.remove('show');
   }
@@ -706,7 +796,7 @@
     emit(x, y, 46, { sp: 260, life: 0.9, size: 2.6, col: '255,120,70' });
     emit(x, y, 18, { sp: 120, life: 1.2, size: 3.5, col: '241,234,219' });
     ringFx(x, y, '255,160,100', 60, 0.6);
-    if (!reducedMotion) G.shake = 11;
+    if (!reducedMotion && save.shake) G.shake = 11;
     Snd.crash();
   }
 
@@ -716,23 +806,27 @@
     ringFx(G.L.goal.x, G.L.goal.y, '70,227,200', 150, 1.0);
     emit(G.L.goal.x, G.L.goal.y, 60, { sp: 240, life: 1.1, size: 2.4, col: '70,227,200' });
     Snd.win();
-    if (!reducedMotion) G.shake = 6;
+    if (!reducedMotion && save.shake) G.shake = 6;
   }
 
   function finishLevel() {
     const L = G.L;
     const stars = G.launches <= L.par ? 3 : G.launches <= L.par + 2 ? 2 : 1;
     const cores = G.got.filter(Boolean).length;
-    const prev = save.best[L.id] || { stars: 0, launches: 999, cores: 0 };
-    save.best[L.id] = {
-      stars: Math.max(prev.stars, stars),
-      launches: Math.min(prev.launches, G.launches),
-      cores: Math.max(prev.cores, cores)
-    };
-    persist();
+    if (G.gameMode === 'campaign' || G.gameMode === 'gauntlet') {
+      const prev = save.best[L.id] || { stars: 0, launches: 999, cores: 0 };
+      save.best[L.id] = {
+        stars: Math.max(prev.stars, stars),
+        launches: Math.min(prev.launches, G.launches),
+        cores: Math.max(prev.cores, cores)
+      };
+      persist();
+    }
 
     $('win-title').textContent = L.name;
-    $('win-sector').textContent = 'Sector ' + L.sector + ' · Level ' + L.id;
+    $('win-sector').textContent = G.gameMode === 'gauntlet'
+      ? `Gauntlet · ${G.gauntletTime.toFixed(1)}s`
+      : 'Sector ' + L.sector + ' · Level ' + L.id;
     $('win-launches').textContent = G.launches + ' / ' + L.par;
     $('win-cores').textContent = cores + ' / ' + L.cores.length;
     const sl = $('win-stars').children;
@@ -741,12 +835,14 @@
       sl[k].style.animationDelay = (0.25 + k * 0.22) + 's';
     }
     $('win-msg').textContent =
-      stars === 3
-        ? 'Clean exit. Textbook escape.'
-        : stars === 2
-          ? 'Out of this world. Par is ' + L.par + ' if you want the third star.'
-          : 'You made it. Try for par ' + L.par + '.';
-    const last = G.li >= LEVELS.length - 1;
+      G.gameMode === 'gauntlet'
+        ? `Gauntlet clock: ${G.gauntletTime.toFixed(1)}s. Keep pushing!`
+        : stars === 3
+          ? 'Clean exit. Textbook escape.'
+          : stars === 2
+            ? 'Out of this world. Par is ' + L.par + ' if you want the third star.'
+            : 'You made it. Try for par ' + L.par + '.';
+    const last = G.gameMode === 'daily' || G.gameMode === 'sandbox' || G.li >= LEVELS.length - 1;
     $('win-next').style.display = last ? 'none' : '';
     $('win-final').style.display = last ? '' : 'none';
     show('win');
@@ -770,6 +866,19 @@
       return;
     }
     if (G.screen !== 'play' || G.paused || G.mode !== 'landed') return;
+    if (G.gameMode === 'sandbox' && G.sbTool !== 'launch') {
+      const w = toWorld(e.clientX, e.clientY);
+      const pals = ['dust', 'ice', 'moss', 'ember', 'ocean'];
+      const pal = pals[G.L.planets.length % pals.length];
+      if (G.sbTool === 'rock') G.L.planets.push({ type: 'rock', x: w.x, y: w.y, r: 46, m: 350 * 46 * 46, pal });
+      else if (G.sbTool === 'sun') G.L.planets.push({ type: 'sun', x: w.x, y: w.y, r: 58, m: 500 * 58 * 58, pal: 'sun' });
+      else if (G.sbTool === 'hole') G.L.planets.push({ type: 'hole', x: w.x, y: w.y, r: 24, m: 2600000, pal: 'hole' });
+      else if (G.sbTool === 'repel') G.L.planets.push({ type: 'repel', x: w.x, y: w.y, r: 40, m: -1700000, pal: 'repel' });
+      G.L._ready = false;
+      prepLevel(G.L);
+      Snd.click();
+      return;
+    }
     cv.setPointerCapture(e.pointerId);
     G.aim = { sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, id: e.pointerId };
   });
@@ -886,20 +995,97 @@
     return 0;
   }
 
-  $('btn-start').onclick = () => startLevel(firstUnfinished());
-  $('btn-levels').onclick = () => { Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
+  function syncOptionsUI() {
+    $('opt-assist').textContent = 'Trajectory: ' + ({ long: 'Long', short: 'Short', off: 'Off' })[save.assist];
+    $('opt-slow').textContent = 'Aim Slow-Mo: ' + save.aimSlow + 'x';
+    $('opt-music').textContent = 'Music: ' + ({ on: 'On', soft: 'Soft', off: 'Off' })[save.music];
+    $('opt-sfx').textContent = 'Sound FX: ' + (save.sfx ? 'On' : 'Off');
+    $('opt-shake').textContent = 'Screen Shake: ' + (save.shake ? 'On' : 'Off');
+  }
+  function openOptions(ret) {
+    optionsReturn = ret;
+    syncOptionsUI();
+    show('options');
+  }
+
+  $('btn-start').onclick = () => { G.gameMode = 'campaign'; startLevel(firstUnfinished()); };
+  $('btn-levels').onclick = () => { G.gameMode = 'campaign'; Snd.init(); Snd.click(); buildLevelGrid(); show('levels'); };
+  $('btn-options').onclick = () => { Snd.init(); Snd.click(); openOptions('title'); };
+  $('mode-gauntlet').onclick = () => { G.gameMode = 'gauntlet'; G.gauntletTime = 0; startLevel(0); };
+  $('mode-daily').onclick = () => {
+    Snd.init(); Snd.click();
+    const d = new Date();
+    const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    loadCustomLevel(makeProceduralLevel(seed, false), 'daily');
+  };
+  $('mode-sandbox').onclick = () => {
+    Snd.init(); Snd.click();
+    G.sbTool = 'launch';
+    document.querySelectorAll('#sandbox-bar .sb-tool[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === 'launch'));
+    loadCustomLevel(makeProceduralLevel(Math.floor(Math.random() * 99999), true), 'sandbox');
+  };
+  document.querySelectorAll('#sandbox-bar .sb-tool[data-tool]').forEach(btn => {
+    btn.onclick = () => {
+      G.sbTool = btn.dataset.tool;
+      document.querySelectorAll('#sandbox-bar .sb-tool[data-tool]').forEach(b => b.classList.toggle('on', b === btn));
+      Snd.click();
+    };
+  });
+  $('sb-newseed').onclick = () => {
+    Snd.click();
+    loadCustomLevel(makeProceduralLevel(Math.floor(Math.random() * 99999), G.gameMode === 'sandbox'), G.gameMode);
+  };
+  $('sb-exit').onclick = () => { G.gameMode = 'campaign'; Snd.click(); show('title'); };
   $('levels-back').onclick = () => { Snd.click(); show('title'); };
   $('unlockAll').onclick = () => { save.unlockAll = !save.unlockAll; persist(); buildLevelGrid(); };
   $('btn-pause').onclick = () => pause(true);
-  $('btn-restart').onclick = () => { loadLevel(G.li); Snd.click(); };
+  $('btn-restart').onclick = () => {
+    if (G.gameMode === 'daily' || G.gameMode === 'sandbox') loadCustomLevel(G.L, G.gameMode);
+    else loadLevel(G.li);
+    Snd.click();
+  };
   $('btn-mute').onclick = toggleMute;
   $('pause-resume').onclick = () => pause(false);
-  $('pause-restart').onclick = () => { loadLevel(G.li); show('play'); G.paused = false; };
-  $('pause-levels').onclick = () => { G.paused = false; buildLevelGrid(); show('levels'); };
+  $('pause-options').onclick = () => { Snd.click(); openOptions('play'); };
+  $('pause-restart').onclick = () => {
+    if (G.gameMode === 'daily' || G.gameMode === 'sandbox') loadCustomLevel(G.L, G.gameMode);
+    else loadLevel(G.li);
+    show('play'); G.paused = false;
+  };
+  $('pause-levels').onclick = () => { G.paused = false; G.gameMode = 'campaign'; buildLevelGrid(); show('levels'); };
   $('pause-assist').onclick = () => {
     save.assist = save.assist === 'long' ? 'short' : save.assist === 'short' ? 'off' : 'long';
     persist();
     $('pause-assist').textContent = 'Trajectory: ' + ({ long: 'Long', short: 'Short', off: 'Off' })[save.assist];
+  };
+  $('opt-assist').onclick = () => {
+    save.assist = save.assist === 'long' ? 'short' : save.assist === 'short' ? 'off' : 'long';
+    persist(); syncOptionsUI(); Snd.click();
+  };
+  $('opt-slow').onclick = () => {
+    save.aimSlow = save.aimSlow === 0.18 ? 0.35 : save.aimSlow === 0.35 ? 1 : 0.18;
+    persist(); syncOptionsUI(); Snd.click();
+  };
+  $('opt-music').onclick = () => {
+    save.music = save.music === 'on' ? 'soft' : save.music === 'soft' ? 'off' : 'on';
+    persist(); Snd.syncPrefs(); syncOptionsUI(); Snd.click();
+  };
+  $('opt-sfx').onclick = () => {
+    save.sfx = !save.sfx;
+    persist(); Snd.syncPrefs(); syncOptionsUI(); Snd.click();
+  };
+  $('opt-shake').onclick = () => {
+    save.shake = !save.shake;
+    persist(); syncOptionsUI(); Snd.click();
+  };
+  $('opt-reset').onclick = () => {
+    save.best = {}; save.unlockAll = false; persist();
+    toast('Progress cleared', 'warn'); Snd.click();
+  };
+  $('opt-close').onclick = () => {
+    Snd.click();
+    if (optionsReturn === 'play') pause(true);
+    else show('title');
   };
   $('win-next').onclick = () => startLevel(G.li + 1);
   $('win-retry').onclick = () => startLevel(G.li);
@@ -1022,8 +1208,12 @@
       if (G.screen === 'title') updateTitleProbes(dt);
     }
     if (G.screen === 'play' || G.screen === 'win' || G.screen === 'pause') {
-      if (!G.paused && G.screen !== 'win') {
-        const scale = G.aim ? 0.18 : (G.slow ? 0.3 : (G.fast && G.mode === 'flying' ? 3 : 1));
+      if (!G.paused && G.screen !== 'win' && G.screen !== 'options') {
+        if (G.gameMode === 'gauntlet' && (G.mode === 'flying' || G.mode === 'landed')) {
+          G.gauntletTime += dt;
+          $('hud-timer').textContent = G.gauntletTime.toFixed(1) + 's';
+        }
+        const scale = G.aim ? save.aimSlow : (G.slow ? 0.3 : (G.fast && G.mode === 'flying' ? 3 : 1));
         G.acc += dt * scale;
         let n = 0;
         while (G.acc >= C.dt && n < 120) {

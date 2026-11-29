@@ -52,6 +52,12 @@ HTML = f"""<!doctype html>
     <div class="row">
       <button class="btn primary" id="btn-start">Launch</button>
       <button class="btn" id="btn-levels">Select sector</button>
+      <button class="btn" id="btn-options">Options</button>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn" id="mode-gauntlet">Gauntlet Run</button>
+      <button class="mode-btn" id="mode-daily">Daily Sector</button>
+      <button class="mode-btn" id="mode-sandbox">Gravity Sandbox</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
     <div class="how">
@@ -84,6 +90,7 @@ HTML = f"""<!doctype html>
     <div class="stats">
       <span>LAUNCHES <b id="hud-launches">0</b> / PAR <b id="hud-par">2</b></span>
       <span>CORES <b id="hud-cores">0/0</b></span>
+      <span id="hud-timer-wrap" style="display:none">TIME <b id="hud-timer">0.0s</b></span>
     </div>
   </div>
   <div class="hud-r">
@@ -124,11 +131,38 @@ HTML = f"""<!doctype html>
     <div class="stack">
       <button class="btn primary" id="pause-resume">Resume</button>
       <button class="btn" id="pause-assist">Trajectory: Long</button>
+      <button class="btn" id="pause-options">Options</button>
       <button class="btn" id="pause-restart">Restart level</button>
       <button class="btn" id="pause-levels">All sectors</button>
     </div>
   </div>
 </section>
+
+<section id="options" class="screen">
+  <div class="panel">
+    <div class="sub">Settings</div>
+    <h3>Options</h3>
+    <div class="stack">
+      <button class="btn" id="opt-assist">Trajectory: Long</button>
+      <button class="btn" id="opt-slow">Aim Slow-Mo: 0.18x</button>
+      <button class="btn" id="opt-music">Music: On</button>
+      <button class="btn" id="opt-sfx">Sound FX: On</button>
+      <button class="btn" id="opt-shake">Screen Shake: On</button>
+      <button class="btn" id="opt-reset" style="color:var(--ember)">Reset Save Data</button>
+      <button class="btn primary" id="opt-close">Done</button>
+    </div>
+  </div>
+</section>
+
+<div id="sandbox-bar" role="toolbar" aria-label="Sandbox tools">
+  <button class="sb-tool on" data-tool="launch">Launch</button>
+  <button class="sb-tool" data-tool="rock">+ Rock</button>
+  <button class="sb-tool" data-tool="sun">+ Sun</button>
+  <button class="sb-tool" data-tool="hole">+ Black Hole</button>
+  <button class="sb-tool" data-tool="repel">+ Repulsor</button>
+  <button class="sb-tool" id="sb-newseed">New Seed</button>
+  <button class="sb-tool" id="sb-exit">Exit</button>
+</div>
 
 <script>
 {sim}

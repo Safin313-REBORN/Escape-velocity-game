@@ -574,15 +574,92 @@ body[data-screen=play] .keys {
   display: block;
 }
 
-/* Result + Pause panels */
+/* Result + Pause + Options panels */
 #win,
-#pause {
+#pause,
+#options {
   align-items: center;
   justify-content: center;
   background: rgba(4, 5, 10, .62);
   backdrop-filter: blur(7px);
   pointer-events: auto;
   z-index: 8;
+}
+
+.mode-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.mode-btn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(241, 234, 219, .04);
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: transform .15s, border-color .15s, color .15s, background .15s;
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+  border-color: rgba(241, 234, 219, .35);
+  transform: translateY(-1px);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+#sandbox-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: none;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  z-index: 6;
+}
+
+#sandbox-bar.on {
+  display: flex;
+}
+
+.sb-tool {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  border: 1px solid transparent;
+}
+
+.sb-tool.on {
+  color: var(--ink);
+  border-color: var(--teal);
+  background: rgba(70, 227, 200, .14);
+}
+
+.sb-tool:hover {
+  color: var(--ink);
+}
+
+.sb-tool:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 
 .panel {
