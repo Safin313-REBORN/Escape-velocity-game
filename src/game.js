@@ -1064,6 +1064,91 @@
     { id: 'match', title: 'Star Match', cat: 'Casual Puzzle', group: 'Strategy & Puzzle', desc: 'Watch and repeat escalating orbital light-core sequences.' }
   ];
 
+  function drawHubThumb(c, id) {
+    const g = c.getContext('2d'), W = c.width, H = c.height;
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070912'); bg.addColorStop(1, '#100e1c');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 36; i++) {
+      g.fillStyle = 'rgba(241,234,219,' + (0.2 + (i % 4) * 0.15) + ')';
+      g.fillRect((i * 73) % W, (i * 47) % H, 1.4, 1.4);
+    }
+    const cx = W * 0.5, cy = H * 0.52;
+    if (id === 'ev') {
+      const pg = g.createRadialGradient(80, 95, 4, 92, 108, 32);
+      pg.addColorStop(0, '#85d4ea'); pg.addColorStop(0.6, '#2b5c8c'); pg.addColorStop(1, '#0b182a');
+      g.fillStyle = pg; g.beginPath(); g.arc(92, 108, 32, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(133,212,234,0.45)'; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(92, 108, 56, 14, -0.3, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(241,234,219,0.5)'; g.setLineDash([3, 6]); g.lineWidth = 2;
+      g.beginPath(); g.moveTo(118, 88); g.quadraticCurveTo(185, 36, 255, 58); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = '#46e3c8'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(262, 58, 16, 0, TAU); g.stroke();
+    } else if (id === 'shooter') {
+      g.fillStyle = '#46e3c8'; g.fillRect(cx - 12, 42, 3, 14); g.fillRect(cx + 9, 42, 3, 14);
+      g.fillStyle = '#f0b84b';
+      [90, 160, 230].forEach(ex => { g.beginPath(); g.moveTo(ex, 46); g.lineTo(ex - 12, 24); g.lineTo(ex + 12, 24); g.closePath(); g.fill(); });
+      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx, 96); g.lineTo(cx - 22, 134); g.lineTo(cx + 22, 134); g.closePath(); g.fill();
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(cx, 122, 5, 0, TAU); g.fill();
+    } else if (id === 'tunnel3d') {
+      [78, 56, 38, 22].forEach((r, k) => {
+        g.strokeStyle = 'rgba(70,227,200,' + (0.6 - k * 0.12) + ')'; g.lineWidth = 2;
+        g.beginPath(); g.ellipse(cx, cy, r * 1.4, r * 0.9, 0, 0, TAU); g.stroke();
+      });
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(cx - 32, cy - 12, 8, 0, TAU); g.fill();
+      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx, cy + 16); g.lineTo(cx - 14, cy + 42); g.lineTo(cx + 14, cy + 42); g.closePath(); g.fill();
+    } else if (id === 'racer3d') {
+      [72, 48, 28].forEach((r, k) => {
+        g.strokeStyle = '#f0b84b'; g.lineWidth = 3 - k * 0.6;
+        g.beginPath(); g.arc(cx + k * 14 - 14, cy - k * 6, r, 0, TAU); g.stroke();
+      });
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.moveTo(cx, 112); g.lineTo(cx - 18, 146); g.lineTo(cx + 18, 146); g.closePath(); g.fill();
+    } else if (id === 'boss') {
+      g.strokeStyle = 'rgba(255,91,46,0.6)'; g.lineWidth = 3; g.beginPath(); g.arc(cx, 62, 34, 0.3, 4.6); g.stroke();
+      g.fillStyle = '#2a303b'; g.beginPath(); g.arc(cx, 62, 26, 0, TAU); g.fill();
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(cx, 62, 10, 0, TAU); g.fill();
+      g.fillStyle = '#46e3c8'; g.fillRect(cx - 2, 102, 4, 16);
+      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx, 124); g.lineTo(cx - 16, 152); g.lineTo(cx + 16, 152); g.closePath(); g.fill();
+    } else if (id === 'asteroids') {
+      g.strokeStyle = '#b39270'; g.lineWidth = 2.5;
+      [[85, 65, 24], [225, 55, 20], [235, 130, 16]].forEach(([ax, ay, ar]) => {
+        g.beginPath();
+        for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = ar * (0.8 + (i % 2) * 0.25); if (i === 0) g.moveTo(ax + Math.cos(a) * rr, ay + Math.sin(a) * rr); else g.lineTo(ax + Math.cos(a) * rr, ay + Math.sin(a) * rr); }
+        g.closePath(); g.stroke();
+      });
+      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(cx + 12, cy + 8); g.lineTo(cx - 16, cy - 4); g.lineTo(cx - 10, cy + 20); g.closePath(); g.fill();
+    } else if (id === 'defense') {
+      const pg = g.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 32);
+      pg.addColorStop(0, '#85d4ea'); pg.addColorStop(0.6, '#2b5c8c'); pg.addColorStop(1, '#102238');
+      g.fillStyle = pg; g.beginPath(); g.arc(cx, cy, 32, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(70,227,200,0.45)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 46, 0, TAU); g.stroke();
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(70, 45, 7, 0, TAU); g.fill(); g.beginPath(); g.arc(255, 125, 7, 0, TAU); g.fill();
+    } else if (id === 'lander') {
+      g.fillStyle = '#181a24'; g.fillRect(0, H - 36, W, 36);
+      g.fillStyle = '#46e3c8'; g.fillRect(cx + 10, H - 40, 74, 5);
+      g.fillStyle = '#f1eadb'; g.beginPath(); g.moveTo(110, 48); g.lineTo(94, 78); g.lineTo(126, 78); g.closePath(); g.fill();
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.moveTo(104, 78); g.lineTo(110, 98); g.lineTo(116, 78); g.closePath(); g.fill();
+    } else if (id === 'rts') {
+      g.strokeStyle = 'rgba(241,234,219,0.2)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(76, 105); g.lineTo(160, 56); g.lineTo(244, 96); g.stroke();
+      g.fillStyle = '#46e3c8'; g.beginPath(); g.arc(76, 105, 22, 0, TAU); g.fill();
+      g.fillStyle = '#555b6b'; g.beginPath(); g.arc(160, 56, 16, 0, TAU); g.fill();
+      g.fillStyle = '#ff5b2e'; g.beginPath(); g.arc(244, 96, 22, 0, TAU); g.fill();
+    } else if (id === 'breakout') {
+      for (let r = 0; r < 3; r++) for (let col = 0; col < 6; col++) {
+        g.fillStyle = (r + col) % 2 ? '#46e3c8' : '#ff5b2e';
+        g.fillRect(42 + col * 40, 28 + r * 16, 34, 10);
+      }
+      g.fillStyle = '#f0b84b'; g.beginPath(); g.arc(cx, 108, 6, 0, TAU); g.fill();
+      g.fillStyle = '#f1eadb'; g.fillRect(cx - 38, H - 28, 76, 8);
+    } else {
+      [[cx - 34, cy - 22, '#46e3c8'], [cx + 34, cy - 22, '#ff5b2e'], [cx - 34, cy + 28, '#f0b84b'], [cx + 34, cy + 28, '#78b4ff']].forEach(([px, py, col]) => {
+        g.fillStyle = col; g.globalAlpha = 0.7; g.beginPath(); g.arc(px, py, 20, 0, TAU); g.fill();
+        g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 2; g.stroke();
+      });
+    }
+  }
+
   function buildHub() {
     $('hub-pilot').textContent = save.pilot || 'GUEST';
     const tabs = $('hub-tabs');
@@ -1084,9 +1169,10 @@
       const card = document.createElement('button');
       card.className = 'hub-card';
       const best = gm.id === 'ev'
-        ? `STARS ${Object.values(save.best || {}).reduce((a, b) => a + (b.stars || 0), 0)}/60`
+        ? `★ ${Object.values(save.best || {}).reduce((a, b) => a + (b.stars || 0), 0)}/60`
         : `BEST ${(save.arcadeBest && save.arcadeBest[gm.id]) || 0}`;
-      card.innerHTML = `<span class="hub-cat">${gm.cat}</span><span class="hub-title">${gm.title}</span><span class="hub-desc">${gm.desc}</span><span class="hub-foot"><span>${best}</span><span style="color:var(--teal)">PLAY →</span></span>`;
+      card.innerHTML = `<canvas width="320" height="180"></canvas><span class="hub-best">${best}</span><div class="hub-info"><div><span class="hub-cat">${gm.cat}</span><span class="hub-title">${gm.title}</span></div><span class="hub-play">PLAY →</span></div>`;
+      drawHubThumb(card.querySelector('canvas'), gm.id);
       card.onclick = () => {
         Snd.init(); Snd.click();
         if (gm.id === 'ev') show('title');

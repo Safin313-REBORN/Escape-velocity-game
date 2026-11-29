@@ -310,12 +310,10 @@ h1 span {
   text-align: left;
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 20px;
+  overflow: hidden;
   background: var(--panel);
   transition: transform .2s, border-color .2s;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: block;
 }
 
 .hub-card:hover {
@@ -328,35 +326,54 @@ h1 span {
   outline-offset: 3px;
 }
 
-.hub-cat {
-  font: 700 11px 'Space Mono', ui-monospace, monospace;
-  letter-spacing: .16em;
-  color: var(--teal);
-  text-transform: uppercase;
+.hub-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
-.hub-title {
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: -.01em;
+.hub-best {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(6, 7, 13, .78);
+  border: 1px solid var(--line);
+  font: 700 10px 'Space Mono', ui-monospace, monospace;
+  color: var(--gold);
+  letter-spacing: .08em;
 }
 
-.hub-desc {
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--dim);
-  flex: 1;
-}
-
-.hub-foot {
+.hub-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 8px;
-  font: 700 11px 'Space Mono', ui-monospace, monospace;
-  color: var(--gold);
-  letter-spacing: .1em;
+  padding: 12px 14px 14px;
+  gap: 8px;
+}
+
+.hub-cat {
+  display: block;
+  font: 700 10px 'Space Mono', ui-monospace, monospace;
+  letter-spacing: .16em;
+  color: var(--teal);
   text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.hub-title {
+  display: block;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -.01em;
+}
+
+.hub-play {
+  font: 700 11px 'Space Mono', ui-monospace, monospace;
+  color: var(--ink);
+  opacity: .75;
 }
 
 .lv-head {
