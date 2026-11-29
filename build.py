@@ -59,7 +59,7 @@ HTML = f"""<!doctype html>
       <button class="mode-btn" id="mode-gauntlet">Gauntlet Run</button>
       <button class="mode-btn" id="mode-daily">Daily Sector</button>
       <button class="mode-btn" id="mode-sandbox">Gravity Sandbox</button>
-      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (4 Games)</button>
+      <button class="mode-btn" id="mode-arcade" style="border-color:var(--teal);color:var(--teal)">Space Arcade (6 Games)</button>
     </div>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
     <div class="how">
@@ -182,8 +182,12 @@ HTML = f"""<!doctype html>
       <button class="sec-tab" data-arc="asteroids">Asteroids</button>
       <button class="sec-tab" data-arc="defense">Orbital Defense</button>
       <button class="sec-tab" data-arc="runner">Warp Runner</button>
+      <button class="sec-tab" data-arc="boss">Boss Duel</button>
+      <button class="sec-tab" data-arc="lander">Solar Lander</button>
     </div>
     <div class="row" style="pointer-events:auto">
+      <button class="btn" id="arc-diff" style="padding:10px 14px">Diff: Pilot</button>
+      <button class="btn" id="arc-livery" style="padding:10px 14px">Plane: Ember</button>
       <button class="btn" id="arc-restart" style="padding:10px 18px">Restart</button>
       <button class="btn primary" id="arc-exit" style="padding:10px 18px">Back</button>
     </div>
