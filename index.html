@@ -334,9 +334,16 @@ h1 span {
   grid-column: span 2;
 }
 
+.hub-card.featured canvas {
+  aspect-ratio: 32 / 9;
+}
+
 @media (max-width: 720px) {
   .hub-card.featured {
     grid-column: span 1;
+  }
+  .hub-card.featured canvas {
+    aspect-ratio: 16 / 9;
   }
 }
 
