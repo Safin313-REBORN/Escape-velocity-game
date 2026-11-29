@@ -1689,65 +1689,73 @@ body[data-screen=play] .keys {
       this.musicGain.gain.value = save.music === 'off' ? 0 : save.music === 'soft' ? 0.45 : 1;
       this.musicGain.connect(this.master);
 
-      // Ambient drone + generative music bus
+      // Smooth warm ambient pad + soft chord progression (pure sine, zero harsh buzz)
       const g = this.ctx.createGain();
-      g.gain.value = 0.055;
+      g.gain.value = 0.028;
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 620;
+      lp.frequency.value = 420;
       this.musicFilter = lp;
 
-      [55, 82.5, 110].forEach((f, i) => {
+      [65.41, 130.81].forEach((f, i) => {
         const o = this.ctx.createOscillator();
-        o.type = i === 2 ? 'triangle' : 'sine';
+        o.type = 'sine';
         o.frequency.value = f;
         const og = this.ctx.createGain();
-        og.gain.value = i === 2 ? 0.22 : 0.9;
+        og.gain.value = i === 0 ? 0.55 : 0.28;
         o.connect(og);
         og.connect(lp);
         o.start();
       });
       const lfo = this.ctx.createOscillator();
-      lfo.frequency.value = 0.07;
+      lfo.frequency.value = 0.05;
       const lg = this.ctx.createGain();
-      lg.gain.value = 0.025;
+      lg.gain.value = 0.008;
       lfo.connect(lg);
       lg.connect(g.gain);
       lfo.start();
       lp.connect(g);
       g.connect(this.musicGain);
 
-      // Sparse generative pentatonic space music (D minor / A minor ambient)
-      const notes = [146.83, 174.61, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0];
-      let step = 0;
-      const playNote = () => {
-        if (this.ctx && !save.muted && this.ctx.state === 'running') {
+      // Gentle consonant ambient chords (Cmaj9 -> Fmaj7 -> Am9 -> G6)
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88],
+        [174.61, 261.63, 329.63, 440.00],
+        [220.00, 261.63, 329.63, 493.88],
+        [196.00, 293.66, 329.63, 440.00]
+      ];
+      let chordIdx = 0;
+      const playChord = () => {
+        if (this.ctx && !save.muted && save.music !== 'off' && this.ctx.state === 'running') {
           const t = this.ctx.currentTime;
-          const freq = notes[(step * 3 + Math.floor(Math.random() * 3)) % notes.length];
-          step++;
-          const osc = this.ctx.createOscillator();
-          const ng = this.ctx.createGain();
-          osc.type = step % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, t);
-          ng.gain.setValueAtTime(0.0001, t);
-          ng.gain.linearRampToValueAtTime(0.032, t + 0.35);
-          ng.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
-          osc.connect(ng);
-          ng.connect(lp);
-          osc.start(t);
-          osc.stop(t + 3.3);
+          const chord = chords[chordIdx % chords.length];
+          chordIdx++;
+          chord.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const ng = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            const start = t + idx * 0.28;
+            ng.gain.setValueAtTime(0.0001, start);
+            ng.gain.linearRampToValueAtTime(0.015, start + 1.4);
+            ng.gain.exponentialRampToValueAtTime(0.0001, start + 5.6);
+            osc.connect(ng);
+            ng.connect(lp);
+            osc.start(start);
+            osc.stop(start + 5.8);
+          });
         }
-        this.musicTimer = setTimeout(playNote, 1800 + Math.random() * 1400);
+        this.musicTimer = setTimeout(playChord, 4800);
       };
-      this.musicTimer = setTimeout(playNote, 600);
+      this.musicTimer = setTimeout(playChord, 400);
     },
     setSlow(on) {
       if (!this.musicFilter || !this.ctx) return;
-      this.musicFilter.frequency.setTargetAtTime(on ? 240 : 680, this.ctx.currentTime, 0.12);
+      this.musicFilter.frequency.setTargetAtTime(on ? 240 : 440, this.ctx.currentTime, 0.2);
     },
     hover() {
       if (!this.ctx || save.muted) return;
-      this.tone(740, 820, 0.03, 'sine', 0.025);
+      this.tone(580, 620, 0.025, 'sine', 0.014);
     },
     setMuted(m) {
       save.muted = m;
