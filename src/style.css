@@ -118,6 +118,11 @@ h1 span {
   border-color: rgba(241, 234, 219, .35);
 }
 
+.btn:active,
+.ibtn:active {
+  transform: translateY(0) scale(.97);
+}
+
 .btn:focus-visible,
 .card:focus-visible,
 .ibtn:focus-visible {

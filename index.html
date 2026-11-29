@@ -129,6 +129,11 @@ h1 span {
   border-color: rgba(241, 234, 219, .35);
 }
 
+.btn:active,
+.ibtn:active {
+  transform: translateY(0) scale(.97);
+}
+
 .btn:focus-visible,
 .card:focus-visible,
 .ibtn:focus-visible {
@@ -1403,6 +1408,8 @@ body[data-screen=play] .keys {
   const Snd = {
     ctx: null,
     master: null,
+    musicFilter: null,
+    musicTimer: null,
     init() {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -1415,18 +1422,20 @@ body[data-screen=play] .keys {
       this.master.gain.value = save.muted ? 0 : 0.8;
       this.master.connect(this.ctx.destination);
 
-      // Ambient drone: 55 / 82.5 / 110 Hz low-passed with a slow LFO
+      // Ambient drone + generative music bus
       const g = this.ctx.createGain();
-      g.gain.value = 0.05;
+      g.gain.value = 0.055;
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 420;
+      lp.frequency.value = 620;
+      this.musicFilter = lp;
+
       [55, 82.5, 110].forEach((f, i) => {
         const o = this.ctx.createOscillator();
         o.type = i === 2 ? 'triangle' : 'sine';
         o.frequency.value = f;
         const og = this.ctx.createGain();
-        og.gain.value = i === 2 ? 0.25 : 1;
+        og.gain.value = i === 2 ? 0.22 : 0.9;
         o.connect(og);
         og.connect(lp);
         o.start();
@@ -1440,6 +1449,38 @@ body[data-screen=play] .keys {
       lfo.start();
       lp.connect(g);
       g.connect(this.master);
+
+      // Sparse generative pentatonic space music (D minor / A minor ambient)
+      const notes = [146.83, 174.61, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0];
+      let step = 0;
+      const playNote = () => {
+        if (this.ctx && !save.muted && this.ctx.state === 'running') {
+          const t = this.ctx.currentTime;
+          const freq = notes[(step * 3 + Math.floor(Math.random() * 3)) % notes.length];
+          step++;
+          const osc = this.ctx.createOscillator();
+          const ng = this.ctx.createGain();
+          osc.type = step % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          ng.gain.setValueAtTime(0.0001, t);
+          ng.gain.linearRampToValueAtTime(0.032, t + 0.35);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+          osc.connect(ng);
+          ng.connect(lp);
+          osc.start(t);
+          osc.stop(t + 3.3);
+        }
+        this.musicTimer = setTimeout(playNote, 1800 + Math.random() * 1400);
+      };
+      this.musicTimer = setTimeout(playNote, 600);
+    },
+    setSlow(on) {
+      if (!this.musicFilter || !this.ctx) return;
+      this.musicFilter.frequency.setTargetAtTime(on ? 240 : 680, this.ctx.currentTime, 0.12);
+    },
+    hover() {
+      if (!this.ctx || save.muted) return;
+      this.tone(740, 820, 0.03, 'sine', 0.025);
     },
     setMuted(m) {
       save.muted = m;
@@ -2225,6 +2266,10 @@ body[data-screen=play] .keys {
   $('win-final').onclick = () => { buildLevelGrid(); show('levels'); };
   $('btn-mute').classList.toggle('off', save.muted);
   $('btn-mute').setAttribute('aria-pressed', String(save.muted));
+  // Button hover audio & tactile feedback
+  document.querySelectorAll('.btn, .ibtn').forEach((el) => {
+    el.addEventListener('pointerenter', () => Snd.hover());
+  });
 
   /* ------------------------------------------------------------------- update */
   function stepSim() {
@@ -2981,6 +3026,11 @@ body[data-screen=play] .keys {
     ctx.beginPath();
     ctx.arc(wx.x, wx.y, 4, 0, TAU);
     ctx.fill();
+    if (ap.len >= 14) {
+      ctx.font = '700 11px "Space Mono", monospace';
+      ctx.fillStyle = ok ? 'rgba(241,234,219,0.88)' : 'rgba(255,91,46,0.9)';
+      ctx.fillText(Math.round(Math.max(0.12, ap.power) * 100) + '%', wx.x + 10, wx.y - 8);
+    }
 
     if (!ok || save.assist === 'off') return;
     const steps = save.assist === 'short' ? 150 : 400;
@@ -3158,12 +3208,33 @@ body[data-screen=play] .keys {
 
   /* ------------------------------------------------------------------- main */
   let last = performance.now();
+  function drawCursorReticle() {
+    if (reducedMotion || !G.cursor.x && !G.cursor.y) return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const x = G.cursor.x;
+    const y = G.cursor.y;
+    const active = !!(G.aim || titleAim);
+    const r = active ? 14 : 9;
+    ctx.strokeStyle = active ? 'rgba(70,227,200,0.7)' : 'rgba(241,234,219,0.32)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.stroke();
+    ctx.fillStyle = active ? '#46e3c8' : 'rgba(241,234,219,0.65)';
+    ctx.beginPath();
+    ctx.arc(x, y, 1.8, 0, TAU);
+    ctx.fill();
+  }
+
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     update(dt);
     render(dt);
-    document.body.classList.toggle('slowmo', G.screen === 'play' && (!!G.aim || G.slow));
+    drawCursorReticle();
+    const slowNow = G.screen === 'play' && (!!G.aim || G.slow);
+    document.body.classList.toggle('slowmo', slowNow);
+    Snd.setSlow(slowNow);
     requestAnimationFrame(frame);
   }
 
