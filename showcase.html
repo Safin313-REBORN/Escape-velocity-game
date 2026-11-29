@@ -565,13 +565,18 @@ footer{padding:36px 6vw;border-top:1px solid var(--line);display:flex;justify-co
     if (!sr) return;
     const term = (q || '').trim().toLowerCase();
     const list = term ? SITE_ITEMS.filter(i => i.name.toLowerCase().includes(term) || i.tag.toLowerCase().includes(term)) : SITE_ITEMS.slice(0, 6);
+    if (!list.length) {
+      sr.innerHTML = '<div class="pic-card" style="padding:18px;grid-column:1/-1;color:var(--dim)">No matching games, sectors, or pages found. Try searching "3D", "Puzzle", or "Privacy".</div>';
+      return;
+    }
     sr.innerHTML = list.map(i => `<a class="pic-card" href="${i.url}" style="padding:14px 16px"><div class="pic-tag">${i.tag}</div><div style="font-weight:700;margin-top:4px">${i.name}</div></a>`).join('');
   }
   renderSearch('');
   if (si) si.addEventListener('input', () => renderSearch(si.value));
 
-  // Contact form validation + success/error state
+  // Contact form validation + client-side rate limiting + success/error state
   const cf = document.getElementById('contact-form');
+  let lastSubmit = 0;
   if (cf) cf.onsubmit = (e) => {
     e.preventDefault();
     const n = document.getElementById('cf-name').value.trim();
@@ -579,18 +584,32 @@ footer{padding:36px 6vw;border-top:1px solid var(--line);display:flex;justify-co
     const msg = document.getElementById('cf-msg').value.trim();
     const err = document.getElementById('cf-err'), ok = document.getElementById('cf-ok');
     err.textContent = ''; ok.textContent = '';
+    const now = Date.now();
+    if (now - lastSubmit < 10000) {
+      err.textContent = 'Please wait a few seconds before sending another message.';
+      return;
+    }
     if (!n || !em.includes('@') || msg.length < 4) {
       err.textContent = 'Please enter your name, a valid email, and a message.';
       return;
     }
+    lastSubmit = now;
     ok.textContent = 'Message validated! Opening your email client or use 251-15-858@diu.edu.bd.';
     cf.reset();
   };
 
-  // UTM tracking (session-only, no external beacons)
+  // Privacy-safe local analytics & error tracking (session-only, zero third-party SDKs)
   try {
     const p = new URLSearchParams(location.search);
     if (p.has('utm_source')) sessionStorage.setItem('ev_utm', p.get('utm_source'));
+    const stats = JSON.parse(sessionStorage.getItem('ev_analytics') || '{}');
+    stats.showcaseViews = (stats.showcaseViews || 0) + 1;
+    sessionStorage.setItem('ev_analytics', JSON.stringify(stats));
+    window.addEventListener('error', (ev) => {
+      const errs = JSON.parse(sessionStorage.getItem('ev_errors') || '[]');
+      errs.push({ msg: ev.message, at: Date.now() });
+      sessionStorage.setItem('ev_errors', JSON.stringify(errs.slice(-10)));
+    });
   } catch {}
 })();
 </script>

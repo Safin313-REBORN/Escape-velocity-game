@@ -97,7 +97,7 @@ HTML = f"""<!doctype html>
 
 <section id="title" class="screen">
   <button class="title-reel" id="title-reel-btn" aria-label="Open sector video guides">
-    <video id="title-reel-vid" src="videos/cradle.mp4" autoplay loop muted playsinline></video>
+    <video id="title-reel-vid" src="videos/cradle.mp4" autoplay loop muted playsinline aria-label="Sector preview video"><track kind="captions" label="English" default src="data:text/vtt,WEBVTT%0A%0A00:00.000%20--%3E%2000:05.000%0ADrag%20to%20aim%20and%20slingshot%20around%20planets."></video>
     <div class="title-reel-cap"><span>Sector Preview</span><span style="color:var(--ink)">Watch Guides →</span></div>
   </button>
   <div class="t-wrap">
@@ -209,6 +209,8 @@ HTML = f"""<!doctype html>
       <button class="btn" id="opt-music">Music: On</button>
       <button class="btn" id="opt-sfx">Sound FX: On</button>
       <button class="btn" id="opt-shake">Screen Shake: On</button>
+      <button class="btn" id="opt-backup">Export Save Backup</button>
+      <button class="btn" id="opt-logout">Log Out Pilot</button>
       <button class="btn" id="opt-reset" style="color:var(--ember)">Reset Save Data</button>
       <button class="btn primary" id="opt-close">Done</button>
     </div>
@@ -255,7 +257,7 @@ HTML = f"""<!doctype html>
   <div class="howto-box">
     <div class="kicker" id="howto-cat" style="margin-bottom:4px">Briefing</div>
     <h3 id="howto-title" style="font-size:28px;letter-spacing:-.02em">How to Play</h3>
-    <video id="howto-video" autoplay loop muted playsinline></video>
+    <video id="howto-video" autoplay loop muted playsinline aria-describedby="howto-text"><track kind="captions" label="English" default src="data:text/vtt,WEBVTT%0A%0A00:00.000%20--%3E%2000:05.000%0AFollow%20the%20on-screen%20briefing%20controls."></video>
     <p class="howto-text" id="howto-text"></p>
     <div class="howto-ctrl" id="howto-ctrl"></div>
     <div class="row">

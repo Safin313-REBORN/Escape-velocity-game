@@ -1131,7 +1131,7 @@ opacity: 0;
 
 <section id="title" class="screen">
   <button class="title-reel" id="title-reel-btn" aria-label="Open sector video guides">
-    <video id="title-reel-vid" src="videos/cradle.mp4" autoplay loop muted playsinline></video>
+    <video id="title-reel-vid" src="videos/cradle.mp4" autoplay loop muted playsinline aria-label="Sector preview video"><track kind="captions" label="English" default src="data:text/vtt,WEBVTT%0A%0A00:00.000%20--%3E%2000:05.000%0ADrag%20to%20aim%20and%20slingshot%20around%20planets."></video>
     <div class="title-reel-cap"><span>Sector Preview</span><span style="color:var(--ink)">Watch Guides →</span></div>
   </button>
   <div class="t-wrap">
@@ -1243,6 +1243,8 @@ opacity: 0;
       <button class="btn" id="opt-music">Music: On</button>
       <button class="btn" id="opt-sfx">Sound FX: On</button>
       <button class="btn" id="opt-shake">Screen Shake: On</button>
+      <button class="btn" id="opt-backup">Export Save Backup</button>
+      <button class="btn" id="opt-logout">Log Out Pilot</button>
       <button class="btn" id="opt-reset" style="color:var(--ember)">Reset Save Data</button>
       <button class="btn primary" id="opt-close">Done</button>
     </div>
@@ -1289,7 +1291,7 @@ opacity: 0;
   <div class="howto-box">
     <div class="kicker" id="howto-cat" style="margin-bottom:4px">Briefing</div>
     <h3 id="howto-title" style="font-size:28px;letter-spacing:-.02em">How to Play</h3>
-    <video id="howto-video" autoplay loop muted playsinline></video>
+    <video id="howto-video" autoplay loop muted playsinline aria-describedby="howto-text"><track kind="captions" label="English" default src="data:text/vtt,WEBVTT%0A%0A00:00.000%20--%3E%2000:05.000%0AFollow%20the%20on-screen%20briefing%20controls."></video>
     <p class="howto-text" id="howto-text"></p>
     <div class="howto-ctrl" id="howto-ctrl"></div>
     <div class="row">
@@ -3958,6 +3960,27 @@ $('opt-shake').onclick = () => {
 save.shake = !save.shake;
 persist(); syncOptionsUI(); Snd.click();
 };
+$('opt-backup').onclick = () => {
+try {
+const blob = new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'escape-velocity-backup.json';
+a.click();
+URL.revokeObjectURL(a.href);
+toast('Save backup exported', 'good');
+} catch (e) { toast('Backup export failed', 'warn'); }
+Snd.click();
+};
+$('opt-logout').onclick = () => {
+save.pilot = '';
+persist();
+$('pilot-name').textContent = 'GUEST';
+if ($('pilot-input')) $('pilot-input').value = '';
+show('boot');
+toast('Signed out of pilot session', 'good');
+Snd.click();
+};
 $('opt-reset').onclick = () => {
 Snd.click();
 show('confirm');
@@ -4929,6 +4952,19 @@ try {
 const sp = new URLSearchParams(location.search);
 const utm = sp.get('utm_source');
 if (utm) sessionStorage.setItem('ev_utm', JSON.stringify({ source: utm, medium: sp.get('utm_medium') || '', campaign: sp.get('utm_campaign') || '' }));
+const stats = JSON.parse(sessionStorage.getItem('ev_analytics') || '{}');
+stats.gameViews = (stats.gameViews || 0) + 1;
+sessionStorage.setItem('ev_analytics', JSON.stringify(stats));
+window.addEventListener('error', (ev) => {
+const errs = JSON.parse(sessionStorage.getItem('ev_errors') || '[]');
+errs.push({ msg: ev.message, at: Date.now() });
+sessionStorage.setItem('ev_errors', JSON.stringify(errs.slice(-10)));
+});
+window.addEventListener('unhandledrejection', (ev) => {
+const errs = JSON.parse(sessionStorage.getItem('ev_errors') || '[]');
+errs.push({ msg: String(ev.reason), at: Date.now() });
+sessionStorage.setItem('ev_errors', JSON.stringify(errs.slice(-10)));
+});
 } catch (e) {}
 if (togglePin) {
 togglePin.onclick = () => {

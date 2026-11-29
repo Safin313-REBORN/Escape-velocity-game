@@ -1444,6 +1444,27 @@
     save.shake = !save.shake;
     persist(); syncOptionsUI(); Snd.click();
   };
+  $('opt-backup').onclick = () => {
+    try {
+      const blob = new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'escape-velocity-backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('Save backup exported', 'good');
+    } catch (e) { toast('Backup export failed', 'warn'); }
+    Snd.click();
+  };
+  $('opt-logout').onclick = () => {
+    save.pilot = '';
+    persist();
+    $('pilot-name').textContent = 'GUEST';
+    if ($('pilot-input')) $('pilot-input').value = '';
+    show('boot');
+    toast('Signed out of pilot session', 'good');
+    Snd.click();
+  };
   $('opt-reset').onclick = () => {
     Snd.click();
     show('confirm');
@@ -2503,6 +2524,19 @@
       const sp = new URLSearchParams(location.search);
       const utm = sp.get('utm_source');
       if (utm) sessionStorage.setItem('ev_utm', JSON.stringify({ source: utm, medium: sp.get('utm_medium') || '', campaign: sp.get('utm_campaign') || '' }));
+      const stats = JSON.parse(sessionStorage.getItem('ev_analytics') || '{}');
+      stats.gameViews = (stats.gameViews || 0) + 1;
+      sessionStorage.setItem('ev_analytics', JSON.stringify(stats));
+      window.addEventListener('error', (ev) => {
+        const errs = JSON.parse(sessionStorage.getItem('ev_errors') || '[]');
+        errs.push({ msg: ev.message, at: Date.now() });
+        sessionStorage.setItem('ev_errors', JSON.stringify(errs.slice(-10)));
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        const errs = JSON.parse(sessionStorage.getItem('ev_errors') || '[]');
+        errs.push({ msg: String(ev.reason), at: Date.now() });
+        sessionStorage.setItem('ev_errors', JSON.stringify(errs.slice(-10)));
+      });
     } catch (e) {}
 
     if (togglePin) {
