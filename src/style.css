@@ -18,9 +18,11 @@
 html,
 body {
   height: 100%;
+  max-width: 100%;
   background: var(--bg);
   color: var(--ink);
   overflow: hidden;
+  overflow-x: hidden;
   font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -528,7 +530,7 @@ h1 span {
 }
 
 #hub .grid {
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -679,7 +681,7 @@ h1 span {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
   gap: 16px;
 }
 

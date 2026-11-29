@@ -111,7 +111,7 @@ HTML = f"""<!doctype html>
     <div class="pilot-chip"><span>PILOT: <b id="pilot-name" style="color:var(--ink)">GUEST</b></span><button type="button" id="btn-switch-pilot">Switch pilot</button></div>
   </div>
   <div class="title-footer">
-    <span>CREATED BY <b style="color:var(--ink)">SAFIN STUDIO</b> · BCSS GAME JAM 2026</span>
+    <span>&copy; 2026 <b style="color:var(--ink)">SAFIN STUDIO</b> · <a href="mailto:251-15-858@diu.edu.bd">251-15-858@diu.edu.bd</a></span>
     <span style="display:flex;gap:14px;flex-wrap:wrap">
       <a href="https://github.com/Safin313-REBORN/Escape-velocity-game" target="_blank" rel="noopener">GitHub</a>
       <a href="showcase.html">Showcase</a>
@@ -233,7 +233,7 @@ HTML = f"""<!doctype html>
     </div>
   </div>
   <div class="sec-tabs" id="guide-tabs" style="max-width:1360px;width:100%;margin:0 auto 20px"></div>
-  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+  <div class="grid" id="guide-grid" style="max-width:1360px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))"></div>
 </section>
 
 <section id="howto-modal" class="screen" aria-label="How to Play briefing">
