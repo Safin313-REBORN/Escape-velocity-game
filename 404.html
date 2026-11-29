@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="legal.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div id="scroll-progress" aria-hidden="true"></div>
 <header>
   <a class="brand" href="index.html">Escape<span>Velocity</span></a>
   <button class="mob-toggle" type="button" aria-expanded="false" onclick="var n=this.nextElementSibling,o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
@@ -20,9 +22,10 @@
     <a href="index.html">Play Game</a>
     <a href="showcase.html">Showcase</a>
     <a href="privacy.html">Privacy</a>
+    <button class="btn" id="theme-toggle" type="button" aria-label="Toggle color theme" style="padding:6px 12px;font-size:12px">Light</button>
   </nav>
 </header>
-<main>
+<main id="main-content">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>404</span></nav>
   <h1>Lost in Space (404)</h1>
   <p>The page or sector coordinate you requested could not be found on this server.</p>
@@ -36,5 +39,20 @@
   <span>&copy; 2026 Safin Studio · <a href="mailto:251-15-858@diu.edu.bd">251-15-858@diu.edu.bd</a></span>
   <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="cookies.html">Cookies</a> · <a href="refunds.html">Refunds</a></span>
 </footer>
+<button id="back-to-top" class="btn" type="button" aria-label="Back to top">↑ Top</button>
+<script>
+(function(){
+  var t=document.getElementById("theme-toggle"),r=document.documentElement;
+  try{if(localStorage.getItem("ev_theme")==="light"){r.setAttribute("data-theme","light");if(t)t.textContent="Dark";}}catch(e){}
+  if(t)t.onclick=function(){var l=r.getAttribute("data-theme")==="light";if(l){r.removeAttribute("data-theme");t.textContent="Light";}else{r.setAttribute("data-theme","light");t.textContent="Dark";}try{localStorage.setItem("ev_theme",l?"dark":"light");}catch(e){}};
+  var sp=document.getElementById("scroll-progress"),bt=document.getElementById("back-to-top");
+  window.addEventListener("scroll",function(){
+    var h=document.documentElement.scrollHeight-innerHeight;
+    if(sp)sp.style.width=(h>0?Math.min(100,scrollY/h*100):0)+"%";
+    if(bt)bt.classList.toggle("on",scrollY>240);
+  },{passive:true});
+  if(bt)bt.onclick=function(){window.scrollTo({top:0,behavior:"smooth"});};
+})();
+</script>
 </body>
 </html>

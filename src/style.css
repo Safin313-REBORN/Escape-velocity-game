@@ -1169,6 +1169,14 @@ body[data-screen=play] .keys {
   }
 }
 
+#confirm-modal {
+  z-index: 25;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 5, 10, .72);
+  backdrop-filter: blur(7px);
+}
+
 @media (max-width: 720px) {
   .how {
     grid-template-columns: 1fr;

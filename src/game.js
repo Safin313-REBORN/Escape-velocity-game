@@ -602,7 +602,7 @@
   }
 
   /* ----------------------------------------------------------------- screens */
-  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), howto: $('howto-modal'), win: $('win'), pause: $('pause'), options: $('options'), arcade: $('arcade') };
+  const screens = { boot: $('boot'), hub: $('hub'), title: $('title'), levels: $('levels'), guide: $('sector-guide'), howto: $('howto-modal'), win: $('win'), pause: $('pause'), options: $('options'), confirm: $('confirm-modal'), arcade: $('arcade') };
   let optionsReturn = 'title';
 
   function show(name) {
@@ -1445,10 +1445,18 @@
     persist(); syncOptionsUI(); Snd.click();
   };
   $('opt-reset').onclick = () => {
+    Snd.click();
+    show('confirm');
+  };
+  $('confirm-cancel').onclick = () => {
+    Snd.click();
+    openOptions(optionsReturn);
+  };
+  $('confirm-yes').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('ev_consent_v1'); } catch (e) {}
     save = { best: {}, assist: 'long', muted: false, unlockAll: false, pilot: '', music: 'on', sfx: true, shake: true, aimSlow: 0.18, arcadeBest: {}, arcadeOpts: { diff: 'pilot', livery: 'ember' } };
     $('pilot-name').textContent = 'GUEST';
-    syncOptionsUI();
+    openOptions(optionsReturn);
     toast('All local data deleted', 'warn');
     Snd.click();
   };
@@ -2489,6 +2497,21 @@
     const form = $('boot-form');
     const input = $('pilot-input');
     const pilotLabel = $('pilot-name');
+    const togglePin = $('toggle-pin');
+
+    try {
+      const sp = new URLSearchParams(location.search);
+      const utm = sp.get('utm_source');
+      if (utm) sessionStorage.setItem('ev_utm', JSON.stringify({ source: utm, medium: sp.get('utm_medium') || '', campaign: sp.get('utm_campaign') || '' }));
+    } catch (e) {}
+
+    if (togglePin) {
+      togglePin.onclick = () => {
+        const masked = input.type === 'password';
+        input.type = masked ? 'text' : 'password';
+        togglePin.textContent = masked ? 'Hide' : 'Show';
+      };
+    }
 
     if (save.pilot) {
       input.value = save.pilot;

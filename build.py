@@ -63,7 +63,10 @@ HTML = f"""<!doctype html>
     <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
     <form class="boot-form" id="boot-form">
       <label class="boot-label" for="pilot-input">Pilot Callsign (Optional)</label>
-      <input class="boot-input" id="pilot-input" type="text" maxlength="16" placeholder="ORBIT-01" autocomplete="nickname">
+      <div class="pin-wrap" style="display:flex;gap:8px;align-items:center">
+        <input class="boot-input" id="pilot-input" type="text" maxlength="16" placeholder="ORBIT-01" autocomplete="nickname" style="flex:1">
+        <button type="button" class="btn" id="toggle-pin" style="padding:10px 14px;font-size:12px" aria-label="Toggle callsign visibility">Hide</button>
+      </div>
       <label class="consent-row">
         <input type="checkbox" id="boot-consent">
         <span>I am 13+ (or have guardian consent) and agree to save my callsign locally per the <a href="privacy.html" style="color:var(--teal)">Privacy Policy</a>.</span>
@@ -208,6 +211,18 @@ HTML = f"""<!doctype html>
       <button class="btn" id="opt-shake">Screen Shake: On</button>
       <button class="btn" id="opt-reset" style="color:var(--ember)">Reset Save Data</button>
       <button class="btn primary" id="opt-close">Done</button>
+    </div>
+  </div>
+</section>
+
+<section id="confirm-modal" class="screen" aria-label="Confirm action">
+  <div class="panel">
+    <div class="sub">Confirm</div>
+    <h3>Delete all local data?</h3>
+    <p id="confirm-msg" style="margin-top:8px;color:var(--dim);font-size:14px">This removes your saved stars, callsign, and preferences from this browser.</p>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn" id="confirm-cancel">Cancel</button>
+      <button class="btn primary" id="confirm-yes">Delete</button>
     </div>
   </div>
 </section>
